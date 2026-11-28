@@ -1,6 +1,7 @@
 'use client'
 
 import { AnimatedTitle } from 'components/AnimatedTitle/AnimatedTitle'
+import { Footer } from 'components/Footer/Footer'
 import { Lightbox } from 'components/Lightbox/Lightbox'
 import { Spinner } from 'components/Spinner/Spinner'
 import { VideoModal } from 'components/VideoModal/VideoModal'
@@ -183,6 +184,7 @@ export const SelectedProject = (props: Props) => {
           </a>
         )}
       </div>
+      <Footer />
     </>
   )
 }

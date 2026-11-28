@@ -1,6 +1,7 @@
 'use client'
 
 import { Drawer } from 'components/Drawer/Drawer'
+import { Footer } from 'components/Footer/Footer'
 import { Icon } from 'components/Icon/Icon'
 import { Logo } from 'components/Logo/Logo'
 import { Eyes } from 'features/eyes/Eyes'
@@ -56,20 +57,23 @@ export const SiteShell = () => {
       </button>
       <Drawer id={menuId} show={isMenuOpen} onClose={handleCloseMenu}>
         <div className={styles.menu}>
-          {menu && (
-            <ProjectList
-              title='Web'
-              items={menu['web']}
-              handleSelectedProject={handleSelectedProject}
-            />
-          )}
-          {menu && (
-            <ProjectList
-              title='Hardware'
-              items={menu['hardware']}
-              handleSelectedProject={handleSelectedProject}
-            />
-          )}
+          <div className={styles.lists}>
+            {menu && (
+              <ProjectList
+                title='Web'
+                items={menu['web']}
+                handleSelectedProject={handleSelectedProject}
+              />
+            )}
+            {menu && (
+              <ProjectList
+                title='Hardware'
+                items={menu['hardware']}
+                handleSelectedProject={handleSelectedProject}
+              />
+            )}
+          </div>
+          <Footer />
         </div>
       </Drawer>
       <Drawer show={selectedProject !== null} onClose={handleCloseContent}>
