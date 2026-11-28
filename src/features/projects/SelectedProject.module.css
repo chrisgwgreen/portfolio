@@ -26,6 +26,10 @@
   color: var(--color-surface);
   padding: 1rem;
   margin: 1rem 0.5rem;
+  /* Also used on the video button, which shouldn't look any different */
+  border: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 .copy {

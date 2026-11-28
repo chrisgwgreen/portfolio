@@ -2,8 +2,9 @@
 
 import { Icon } from 'components/Icon/Icon'
 import { cx } from 'lib/cx'
+import { isOutside, needsLightDismiss } from 'lib/dialog'
 import Image from 'next/image'
-import { KeyboardEvent, PointerEvent, useEffect, useRef } from 'react'
+import { KeyboardEvent, useEffect, useRef } from 'react'
 import styles from './Lightbox.module.css'
 
 interface Photo {
@@ -19,17 +20,6 @@ interface Props {
   label: string
   onIndexChange: (index: number) => void
   onClose: () => void
-}
-
-// Safari has no closedby yet, so a press and release on the backdrop closes it there
-const isOutside = (e: PointerEvent, dialog: HTMLDialogElement) => {
-  const r = dialog.getBoundingClientRect()
-  return (
-    e.clientX < r.left ||
-    e.clientX > r.right ||
-    e.clientY < r.top ||
-    e.clientY > r.bottom
-  )
 }
 
 // A native modal <dialog>: the browser makes the page inert, contains focus,
@@ -56,9 +46,6 @@ export const Lightbox = (props: Props) => {
     if (e.key === 'ArrowLeft') step(-1)
     if (e.key === 'ArrowRight') step(1)
   }
-
-  const needsLightDismiss = () =>
-    !('closedBy' in HTMLDialogElement.prototype)
 
   return (
     <dialog

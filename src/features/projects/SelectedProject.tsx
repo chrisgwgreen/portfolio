@@ -3,7 +3,9 @@
 import { AnimatedTitle } from 'components/AnimatedTitle/AnimatedTitle'
 import { Lightbox } from 'components/Lightbox/Lightbox'
 import { Spinner } from 'components/Spinner/Spinner'
+import { VideoModal } from 'components/VideoModal/VideoModal'
 import { Wave } from 'components/Wave/Wave'
+import { parseYouTubeUrl } from 'lib/youtube'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import Gallery, { PhotoProps, RenderImageProps } from 'react-photo-gallery'
@@ -50,6 +52,10 @@ export const SelectedProject = (props: Props) => {
   // Drops hero images that fail to load, leaving the placeholder rather than a broken image
   const [failedHeroSrcs, setFailedHeroSrcs] = useState<string[]>([])
   const [heroIndex, setHeroIndex] = useState(0)
+  const [isVideoOpen, setIsVideoOpen] = useState(false)
+
+  // A YouTube link plays in a modal rather than sending the visitor away
+  const video = link ? parseYouTubeUrl(link) : null
 
   const spring = useSpring({
     opacity: photos && photos.length > 0 ? 1 : 0
@@ -150,7 +156,23 @@ export const SelectedProject = (props: Props) => {
             onClose={() => setIsLightboxOpen(false)}
           />
         )}
-        {link && (
+        {video ? (
+          <>
+            <button
+              type='button'
+              className={styles.link}
+              onClick={() => setIsVideoOpen(true)}
+            >
+              WATCH VIDEO
+            </button>
+            <VideoModal
+              video={video}
+              isOpen={isVideoOpen}
+              label={title}
+              onClose={() => setIsVideoOpen(false)}
+            />
+          </>
+        ) : link && (
           <a
             className={styles.link}
             href={link}

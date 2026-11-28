@@ -1,0 +1,106 @@
+.modal {
+  --ratio: 16 / 9;
+
+  /* As large as fits the viewport at the video's aspect ratio, leaving room
+     above for the close button */
+  width: min(calc(100vw - 2rem), calc((100dvh - 7rem) * (var(--ratio))));
+  max-width: none;
+  max-height: none;
+  aspect-ratio: var(--ratio);
+  padding: 0;
+  border: none;
+  background: #000;
+  overflow: visible;
+  box-shadow: var(--shadow-raised);
+
+  /* Closed state, and where the exit fades to */
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.3s;
+  transition-timing-function: ease-out;
+  /* Separate from the list above so browsers without it keep the fade */
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(0.9);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0.1s;
+  }
+
+  &[open] {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(1);
+
+      @starting-style {
+        transform: scale(0.9);
+      }
+    }
+  }
+
+  /* Scrolling over the video or backdrop shouldn't scroll the project behind */
+  &:modal {
+    overscroll-behavior: contain;
+  }
+
+  &::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgb(0 0 0 / 0);
+    transition-property: background-color, display, overlay;
+    transition-duration: 0.3s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  &[open]::backdrop {
+    background-color: rgb(0 0 0 / 0.8);
+
+    @starting-style {
+      background-color: rgb(0 0 0 / 0);
+    }
+  }
+}
+
+/* Shorts are portrait */
+.short {
+  --ratio: 9 / 16;
+}
+
+.player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* Outside the video's corner, so it never covers YouTube's own controls */
+.close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  translate: 0 calc(-100% - 0.5rem);
+  display: flex;
+  padding: 0.5rem;
+  border: none;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--color-surface);
+    outline-offset: 0.2rem;
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid ButtonText;
+  }
+}
