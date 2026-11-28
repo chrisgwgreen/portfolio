@@ -27,10 +27,11 @@
   /* Wide enough to stay covering the edge at the furthest point of the drift */
   width: calc(100% + max(100vw, 100rem));
   background-color: var(--wave-color);
-  /* A single dip, repeated along the edge. preserveAspectRatio='none' lets it
-     stretch to the tile below; without it the curve shrinks to fit, leaving a
-     gap along the edge the wave is meant to cover */
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 108.3' preserveAspectRatio='none'%3E%3Cpath d='M0 0h1600c-495.18 0-437.15 103.54-771.97 108.27C470.4 107.41 425.91 0 0 0'/%3E%3C/svg%3E");
+  /* One crest and one trough, repeated along the edge. The curve leaves each
+     end at the same height and slope, so the repeats join with no flat run.
+     preserveAspectRatio='none' lets it stretch to the tile below; without it
+     the curve shrinks to fit, leaving a gap along the edge it's meant to cover */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 108' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1600V54C1334 108 1066 108 800 54C534 0 266 0 0 54Z'/%3E%3C/svg%3E");
   /* About a screen wide per dip, so a phone shows a whole curve rather than
      a slice of one that reads as a slope */
   mask-size: clamp(20rem, 100vw, 83rem) 100%;
