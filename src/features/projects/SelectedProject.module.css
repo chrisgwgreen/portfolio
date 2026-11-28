@@ -70,6 +70,12 @@
   object-fit: cover;
   filter: blur(1px);
   scale: 1.01;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  &[data-active='true'] {
+    opacity: 1;
+  }
 }
 
 /* A dot screen over the softened photo, masking what's left of the pixelation */

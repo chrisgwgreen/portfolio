@@ -15,6 +15,9 @@ interface Props {
   selectedProject: Project
 }
 
+// How long each hero image shows before fading to the next, in ms
+const HERO_INTERVAL = 6000
+
 // Each photo is a button that opens it in the lightbox. The gallery calls this
 // as a function rather than rendering it, so the key it passes has to be applied here
 const GalleryImage = (props: RenderImageProps & { key?: string }) => {
@@ -44,8 +47,9 @@ export const SelectedProject = (props: Props) => {
   const [photos, setPhotos] = useState<PhotoProps[] | null>(null)
   const [lightboxIndex, setLightboxIndex] = useState(0)
   const [isLightboxOpen, setIsLightboxOpen] = useState(false)
-  // Hides a hero that fails to load, leaving its placeholder rather than a broken image
-  const [failedHeroSrc, setFailedHeroSrc] = useState<string>()
+  // Drops hero images that fail to load, leaving the placeholder rather than a broken image
+  const [failedHeroSrcs, setFailedHeroSrcs] = useState<string[]>([])
+  const [heroIndex, setHeroIndex] = useState(0)
 
   const spring = useSpring({
     opacity: photos && photos.length > 0 ? 1 : 0
@@ -73,25 +77,39 @@ export const SelectedProject = (props: Props) => {
     })
   }, [media])
 
-  const [hero] = media
+  const heroes = media.filter(({ src }) => !failedHeroSrcs.includes(src))
+  const activeHero = heroIndex % Math.max(heroes.length, 1)
+
+  // Cycle through the project's images, unless the visitor prefers less motion
+  useEffect(() => {
+    if (heroes.length < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const timer = setInterval(() => setHeroIndex(i => i + 1), HERO_INTERVAL)
+
+    return () => clearInterval(timer)
+  }, [heroes.length])
 
   return (
     <>
-      {hero && (
+      {media.length > 0 && (
         <div className={styles.hero}>
-          {/* The first thing a project page shows, so it loads first */}
-          {hero.src !== failedHeroSrc && (
+          {/* Stacked, with the active one faded in over the rest. The first is
+              the first thing a project page shows, so it loads first */}
+          {heroes.map(({ src }, index) => (
             <Image
+              key={src}
               className={styles.heroImage}
-              src={hero.src}
+              data-active={index === activeHero}
+              src={src}
               alt=''
               fill
               sizes='100vw'
-              loading='eager'
-              fetchPriority='high'
-              onError={() => setFailedHeroSrc(hero.src)}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              onError={() => setFailedHeroSrcs(srcs => [...srcs, src])}
             />
-          )}
+          ))}
           <div className={styles.heroDots} />
           <Wave />
         </div>
