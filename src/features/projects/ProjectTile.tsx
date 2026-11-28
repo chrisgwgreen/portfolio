@@ -18,6 +18,7 @@ interface Props {
 export const ProjectTile = (props: Props) => {
   const {
     title,
+    subtitle,
     onClick,
     img: { src, alt }
   } = props
@@ -43,7 +44,10 @@ export const ProjectTile = (props: Props) => {
       onClick={onClick && onClick}
     >
       {src && <LazyImage alt={alt} src={src} />}
-      <span className={styles.title}>{title}</span>
+      <div className={styles.caption}>
+        <span className={styles.title}>{title}</span>
+        {subtitle && <span className={styles.subtitle}>{subtitle}</span>}
+      </div>
     </animated.div>
   )
 }

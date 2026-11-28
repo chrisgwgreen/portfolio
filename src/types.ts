@@ -76,6 +76,8 @@ export interface Project {
   title: string
   slug: string
   copy: string
+  // A one-liner shown under the title on the project's menu tile
+  summary?: string
   media: Media[]
   link?: string
 }

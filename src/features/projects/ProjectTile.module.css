@@ -1,4 +1,7 @@
 .tile {
+  /* The caption stretches, so tiles in a row end level whether or not they have a summary */
+  display: flex;
+  flex-direction: column;
   box-shadow: var(--shadow-raised);
   overflow: hidden;
   cursor: pointer;
@@ -6,14 +9,34 @@
   width: min(300px, 80vw);
 }
 
+.caption {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  /* A touch less on top, where Bebas's tall line box already adds space */
+  padding: 0.75rem 1rem 1rem;
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
 .title {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   width: 100%;
-  background: var(--color-ink);
-  color: var(--color-surface);
-  padding: 0.4rem;
   display: block;
   font-size: 1.25rem;
+}
+
+/* A quieter line in the title's condensed face, kept to one line so every
+   caption is the same height */
+.subtitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  opacity: 0.7;
 }

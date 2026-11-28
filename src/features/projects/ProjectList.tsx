@@ -18,6 +18,7 @@ export const ProjectList = (props: Props) => {
       <ProjectTile
         key={`project-list-tile-${item.title}`}
         title={item.title}
+        subtitle={item.summary}
         img={{
           src: item.media && item.media.length > 0 ? item.media[0].src : ''
         }}
