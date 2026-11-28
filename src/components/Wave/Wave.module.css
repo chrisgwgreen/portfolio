@@ -26,16 +26,9 @@
   left: 0;
   /* Wide enough to stay covering the edge at the furthest point of the drift */
   width: calc(100% + max(100vw, 100rem));
-  background-color: var(--wave-color);
-  /* One crest and one trough, repeated along the edge. The curve leaves each
-     end at the same height and slope, so the repeats join with no flat run.
-     preserveAspectRatio='none' lets it stretch to the tile below; without it
-     the curve shrinks to fit, leaving a gap along the edge it's meant to cover */
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 108' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1600V54C1334 108 1066 108 800 54C534 0 266 0 0 54Z'/%3E%3C/svg%3E");
-  /* About a screen wide per dip, so a phone shows a whole curve rather than
-     a slice of one that reads as a slope */
-  mask-size: clamp(20rem, 100vw, 83rem) 100%;
-  mask-repeat: repeat-x;
+  display: flex;
+  overflow: hidden;
+  fill: var(--wave-color);
   will-change: translate;
 
   &:nth-child(1) {
@@ -69,6 +62,14 @@
       translate: -20rem;
     }
   }
+}
+
+/* About a screen wide per curve, so a phone shows a whole crest rather than
+   a slice of one that reads as a slope. Stretched to fill, as the SVG's
+   preserveAspectRatio='none' allows, so it meets the edge with no gap */
+.curve {
+  flex: 0 0 clamp(20rem, 100vw, 83rem);
+  height: 100%;
 }
 
 @keyframes wave-drift {
