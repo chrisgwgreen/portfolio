@@ -1,7 +1,8 @@
 /* Sits along the bottom edge of its positioned parent, filled with the colour below it */
 .wave {
   --wave-color: var(--color-surface);
-  --wave-height: 5.625rem;
+  /* Shallower on a phone, so the curve doesn't eat into a shorter hero */
+  --wave-height: clamp(3rem, 12vw, 5.625rem);
 
   position: absolute;
   inset-inline: 0;
@@ -28,7 +29,9 @@
   background-color: var(--wave-color);
   /* A single 1600 × 108 dip, repeated along the edge */
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 108.3'%3E%3Cpath d='M0 0h1600c-495.18 0-437.15 103.54-771.97 108.27C470.4 107.41 425.91 0 0 0'/%3E%3C/svg%3E");
-  mask-size: auto 100%;
+  /* Each dip is sized to the screen, not the height, so a phone still shows
+     most of a curve rather than a slice of one that reads as a slope */
+  mask-size: clamp(36rem, 150vw, 83rem) 100%;
   mask-repeat: repeat-x;
   will-change: translate;
 
