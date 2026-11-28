@@ -3,6 +3,7 @@
   top: 1rem;
   right: 1rem;
   border: 0.25rem solid var(--color-ink);
+  border-radius: 0.25rem;
   color: var(--color-ink);
   background: var(--color-surface);
   padding: 1rem;

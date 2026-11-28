@@ -11,17 +11,19 @@
   overflow-y: scroll;
 }
 
+/* Matches the menu button in SiteShell, so it sits exactly where that was */
 .close {
   position: absolute;
   top: 1rem;
   right: 1rem;
-  border: none;
-  /* Even padding, as the browser's default is wider at the sides than top and bottom */
-  padding: 0.25rem;
+  border: 0.25rem solid var(--color-ink);
+  border-radius: 0.25rem;
+  color: var(--color-ink);
   background: var(--color-surface);
-  margin: 1rem;
+  padding: 1rem;
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  box-shadow: var(--shadow-raised);
   z-index: 3;
 }
