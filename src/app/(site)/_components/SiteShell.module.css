@@ -14,8 +14,14 @@
 }
 
 .menu {
+  /* The inset for the headings, which the tile rows bleed back out of */
+  --gutter: clamp(1rem, 5vw, 3rem);
+
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
-  height: 100%;
+  gap: 2rem;
+  min-height: 100%;
+  /* Clears the drawer's close button */
+  padding: 5rem var(--gutter) 2rem;
 }

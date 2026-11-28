@@ -1,17 +1,35 @@
+/* Bleeds to the edges of its container's --gutter, so tiles scroll edge to edge
+   but rest in line with the content around it */
 .swipeList {
   position: relative;
-  margin: 0 -3rem;
+  margin-inline: calc(-1 * var(--gutter, 0px));
 }
 
 .track {
   display: flex;
-  flex-direction: row;
-  overflow-x: scroll;
-  padding: 2rem calc(5rem - 10px);
+  gap: 2rem;
+  overflow-x: auto;
+  /* Room for the tiles' shadow and hover scale, which the scroller would clip */
+  padding: 2rem var(--gutter, 0px);
+  scroll-padding-inline: var(--gutter, 0px);
+  scroll-snap-type: x mandatory;
+  /* A swipe that reaches an end stays here rather than going back a page.
+     Only the x axis, so the drawer still scrolls vertically over the row */
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
   scrollbar-width: none;
 
   /* Safari before 18.2 ignores scrollbar-width */
   &::-webkit-scrollbar {
     display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+
+  & > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
   }
 }

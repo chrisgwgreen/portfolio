@@ -2,8 +2,8 @@
   box-shadow: var(--shadow-raised);
   overflow: hidden;
   cursor: pointer;
-  min-width: 300px;
-  margin: 0 1rem;
+  /* A peek of the next tile on a phone shows the row scrolls */
+  width: min(300px, 80vw);
 }
 
 .title {
