@@ -1,9 +1,10 @@
+import { JsonLd } from 'components/JsonLd/JsonLd'
 import { getProject, getProjects } from 'lib/projects'
+import { getDescription } from 'lib/showcase'
+import { getProjectJsonLd } from 'lib/structuredData'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { preload } from 'react-dom'
-import { Project } from 'types'
-import { SITE_NAME } from 'utils'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -14,22 +15,6 @@ export const dynamicParams = false
 
 export const generateStaticParams = async () =>
   Object.values(await getProjects()).map(({ slug }) => ({ slug }))
-
-const DESCRIPTION_LENGTH = 160
-
-// Most projects still have placeholder copy, which would make a poor preview
-const getDescription = ({ title, type, copy = '' }: Project) => {
-  const text = copy.trim()
-
-  if (!text || /^(copy to come|lorem ipsum)/i.test(text)) {
-    return `${title}: a ${type} project by ${SITE_NAME}`
-  }
-
-  // Link previews cut off around 160 characters, so end on a whole word
-  return text.length > DESCRIPTION_LENGTH
-    ? `${text.slice(0, DESCRIPTION_LENGTH).replace(/\s+\S*$/, '')}…`
-    : text
-}
 
 export const generateMetadata = async ({
   params
@@ -66,7 +51,7 @@ const ProjectPage = async ({ params }: Props) => {
   const [hero] = project.media
   if (hero) preload(hero.src, { as: 'image', fetchPriority: 'high' })
 
-  return null
+  return <JsonLd data={getProjectJsonLd(project)} />
 }
 
 export default ProjectPage

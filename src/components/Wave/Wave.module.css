@@ -14,9 +14,18 @@
   rotate: 180deg;
   pointer-events: none;
 
+  &.dark {
+    --wave-color: var(--color-primary);
+  }
+
+  /* After .dark, which it overrides */
   @media (forced-colors: active) {
     forced-color-adjust: none;
-    --wave-color: Canvas;
+
+    &,
+    &.dark {
+      --wave-color: Canvas;
+    }
   }
 }
 

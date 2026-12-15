@@ -1,0 +1,54 @@
+/* Follows on from the intro, so it shares its column and skips the top spacing */
+.clients {
+  display: grid;
+  gap: 2rem;
+  padding: 0 var(--gutter) var(--section-space);
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--color-ink);
+  opacity: 0.7;
+}
+
+.logos {
+  /* An even grid, so rows line up however many logos there are */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: 2.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  }
+}
+
+/* Every logo in one muted colour, so no single brand pulls focus */
+.logo {
+  display: block;
+  width: auto;
+  height: var(--logo-height);
+  /* The widest wordmarks shrink to fit their column instead of overflowing it */
+  max-width: 100%;
+  object-fit: contain;
+  filter: brightness(0);
+  opacity: 0.65;
+}
+
+/* High contrast modes ignore the filter's intent; show the logos as they are */
+@media (forced-colors: active) {
+  .logo {
+    filter: none;
+    opacity: 1;
+    background: #fff;
+  }
+}

@@ -1,0 +1,17 @@
+.moreWork {
+  display: grid;
+  /* Lets the rows scroll inside the column, rather than widening the page */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding: var(--section-space) var(--gutter);
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-heading);
+  font-weight: 400;
+  line-height: 0.95;
+  color: var(--color-primary);
+}

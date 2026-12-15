@@ -1,93 +1,90 @@
-.project {
-  max-width: 31.25rem;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.content {
-  margin: 0.5rem;
-}
-
-.loading {
-  margin: 0 auto;
-}
-
+/* Full width, so the photos have room after the narrower copy above */
 .gallery {
-  opacity: 0;
-
-  img {
-    box-shadow: var(--shadow-raised);
-  }
-}
-
-.link {
-  background: var(--color-ink);
-  color: var(--color-surface);
-  padding: 1rem;
-  margin: 1rem 0.5rem;
-  /* Also used on the video button, which shouldn't look any different */
-  border: none;
-  font: inherit;
-  cursor: pointer;
-}
-
-.copy {
-  margin: 1rem 0;
-  font-family: var(--font-copy);
-  font-weight: 400;
-  font-size: 1rem;
-  line-height: 1.5;
-  letter-spacing: 0.00938em;
-}
-
-.photo {
-  display: block;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: zoom-in;
-
-  img {
-    display: block;
-  }
-
-  &:focus-visible {
-    outline: 0.2rem solid var(--color-ink);
-    outline-offset: 0.2rem;
-  }
-}
-
-/* Full-width banner; the photo is cropped to fill it, with a wave along its foot */
-.hero {
   position: relative;
-  /* Contains the scaled-up photo, so none of it shows past the wave */
-  overflow: clip;
-  height: clamp(15rem, 50dvh, 32rem);
-  margin-bottom: 1rem;
-  background-color: rgb(0 0 0 / 0.11);
 }
 
-/* Small images are stretched to fill, so soften their pixel edges. Scaled up a
-   touch so the blur doesn't fade the photo's own edges */
-.heroImage {
-  object-fit: cover;
-  filter: blur(1px);
-  scale: 1.01;
-  opacity: 0;
-  transition: opacity 1.5s ease-in-out;
+/* A zero-height line along the top edge. The wave sits on it and rises over
+   the end of the dark band above, when there is one */
+.edge {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+}
 
-  &[data-active='true'] {
-    opacity: 1;
+.inner {
+  display: grid;
+  gap: 1.5rem;
+  padding: var(--case-space) var(--gutter) 0;
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+
+.galleryHeading {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--color-ink);
+  opacity: 0.7;
+}
+
+/* Headline numbers, large, above the outcome's copy */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1.5rem 2rem;
+  margin: 0 0 1rem;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.25rem;
+  padding-top: 1rem;
+  border-top: 0.125rem solid var(--color-ink);
+
+  dd {
+    margin: 0;
+    font-size: var(--font-size-heading);
+    line-height: 0.95;
+    color: var(--color-primary);
+  }
+
+  dt {
+    font-family: var(--font-copy);
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--color-ink);
   }
 }
 
-/* A dot screen over the softened photo, masking what's left of the pixelation */
-.heroDots {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(black 35%, transparent 37%);
-  background-size: 0.25rem 0.25rem;
-  opacity: 0.4;
-  pointer-events: none;
+.lessons {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: lesson;
+
+  li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 0.0625rem solid rgb(0 0 0 / 0.2);
+    font-family: var(--font-copy);
+    font-size: var(--font-size-lead);
+    line-height: 1.5;
+    color: var(--color-ink);
+    text-wrap: pretty;
+    counter-increment: lesson;
+
+    &::before {
+      content: counter(lesson, decimal-leading-zero);
+      font-family: var(--font-body);
+      font-size: 1.5rem;
+      line-height: 1.2;
+      opacity: 0.6;
+    }
+  }
 }

@@ -1,0 +1,68 @@
+.hero {
+  position: relative;
+  /* Short of the full screen, so the scroll cue below shows on arrival */
+  height: 85svh;
+  min-height: 30rem;
+  overflow: hidden;
+  /* Matches the eyes' clear colour, so nothing flashes before the canvas draws */
+  background: var(--color-muted);
+}
+
+.eyes {
+  position: absolute;
+  inset: 0;
+}
+
+/* The logo centres itself in here, and this layer is what moves on scroll */
+.logo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  margin: 1rem auto 0;
+  padding: 0.5rem 1rem 0;
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  color: var(--color-ink);
+  text-decoration: none;
+
+  /* A line that drops out of the label, pointing down the page */
+  &::after {
+    content: '';
+    width: 0.125rem;
+    height: 2.5rem;
+    background: currentColor;
+    transform-origin: top;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      animation: cue 2s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes cue {
+  0% {
+    scale: 1 0;
+  }
+  50% {
+    scale: 1 1;
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    scale: 1 0;
+    transform-origin: bottom;
+  }
+}

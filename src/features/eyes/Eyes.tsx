@@ -157,7 +157,19 @@ export const Eyes = ({ wander = false, followHand = false }: Props) => {
     let pointer: (Point & { time: number }) | null = null
     let wanderFrame = 0
 
+    // Once the page scrolls the eyes away, skip drawing them until they're back
+    let isOnScreen = true
+    const visibility = new IntersectionObserver(([entry]) => {
+      isOnScreen = entry.isIntersecting
+    })
+    visibility.observe(eyeWrapperCurrent)
+
     const handleWander = (now: number) => {
+      if (!isOnScreen) {
+        wanderFrame = requestAnimationFrame(handleWander)
+        return
+      }
+
       const isFollowing =
         pointer !== null && now - pointer.time < POINTER_HOLD_MS
 
@@ -187,7 +199,15 @@ export const Eyes = ({ wander = false, followHand = false }: Props) => {
       wanderFrame = requestAnimationFrame(handleWander)
     }
 
-    const handlePointer = (x: number, y: number) => {
+    // Takes a point in the viewport (as mouse, touch and hand positions are)
+    // and moves it into the canvas, which is where the eyes are placed
+    const handlePointer = (clientX: number, clientY: number) => {
+      if (!isOnScreen) return
+
+      const rect = eyeWrapperCurrent.getBoundingClientRect()
+      const x = clientX - rect.left
+      const y = clientY - rect.top
+
       if (isWandering) {
         pointer = { x, y, time: performance.now() }
       } else {
@@ -195,13 +215,15 @@ export const Eyes = ({ wander = false, followHand = false }: Props) => {
       }
     }
 
+    // Not screenX/Y: those are across the whole desktop, so they're thrown off
+    // by the browser's toolbars and by any other display arranged around it
     const handleMouseMove = (e: MouseEvent) => {
-      handlePointer(e.screenX - 80, e.screenY - 80)
+      handlePointer(e.clientX, e.clientY)
     }
 
     const handleTouchMove = (e: TouchEvent) => {
       if (e.touches.length === 1) {
-        handlePointer(e.touches[0].pageX - 60, e.touches[0].pageY)
+        handlePointer(e.touches[0].clientX, e.touches[0].clientY)
       }
     }
 
@@ -217,6 +239,7 @@ export const Eyes = ({ wander = false, followHand = false }: Props) => {
     eyeWrapperCurrent.appendChild(renderer.domElement)
 
     return () => {
+      visibility.disconnect()
       lookAtPoint.current = null
       cancelAnimationFrame(wanderFrame)
       window.removeEventListener('mousemove', handleMouseMove)

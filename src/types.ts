@@ -76,8 +76,42 @@ export interface Project {
   title: string
   slug: string
   copy: string
-  // A one-liner shown under the title on the project's menu tile
+  // A one-liner shown under the title on the project's tile
   summary?: string
   media: Media[]
   link?: string
+  // Sorts newest first on the home page
+  year?: number
+  // Shown as the latest project of its type on the home page, over a newer one
+  featured?: boolean
+
+  // Case study, shown on the project's page. All optional: a section is left
+  // out of the built site until it's written. Longer text splits into
+  // paragraphs on blank lines
+  role?: string
+  client?: string
+  duration?: string
+  team?: string
+  // The problem, who it was for and the constraints
+  brief?: string
+  // How it was made, and the decisions along the way
+  approach?: string
+  // Experiments, prototypes and dead ends
+  research?: string
+  // Languages, frameworks, services and tools
+  stack?: string[]
+  // Boards, sensors, motors and materials, for hardware
+  parts?: string[]
+  // What happened as a result
+  outcome?: string
+  // Headline numbers, such as { value: '40%', label: 'faster checkout' }
+  metrics?: Metric[]
+  lessons?: string[]
+  // What you'd do next, or differently
+  nextSteps?: string
+}
+
+export interface Metric {
+  value: string
+  label: string
 }

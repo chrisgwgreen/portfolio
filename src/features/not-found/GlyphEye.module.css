@@ -1,0 +1,9 @@
+/* As tall as the digits either side (0.72em in the display font), and sat on
+   the same baseline, so it scales with the heading */
+.eye {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-inline: 0.04em;
+  vertical-align: -0.01em;
+}

@@ -1,6 +1,7 @@
 .controls {
-  position: absolute;
-  top: 1rem;
+  /* Stays in the bottom corner as the page scrolls, within thumb reach on a phone */
+  position: fixed;
+  bottom: 1rem;
   right: 1rem;
   display: flex;
   gap: 1rem;
@@ -9,7 +10,6 @@
 
 .button {
   border: 0.25rem solid var(--color-ink);
-  border-radius: 0.25rem;
   color: var(--color-ink);
   background: var(--color-surface);
   padding: 1rem;
@@ -25,22 +25,64 @@
   }
 }
 
-.menu {
-  /* The inset for the headings, which the tile rows bleed back out of */
-  --gutter: clamp(1rem, 5vw, 3rem);
+/* The library's gesture reminder, restyled like the rest of the site: a white
+   card with the toggle's heavy border and shadow. Its default rules use :where(),
+   so these win without needing extra specificity */
+.hint {
+  /* Lines up with the toggle's right edge, so it stays on screen in the corner */
+  left: auto;
+  right: 0;
+  transform: translateY(-0.75rem);
+  max-width: min(20rem, calc(100vw - 2rem));
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  border: 0.25rem solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-raised);
+  font-family: var(--font-copy);
+  font-size: 1rem;
+  line-height: 1.5;
 
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  /* Clears the drawer's close button. The footer brings its own space below */
-  padding: 5rem var(--gutter) 0;
-}
+  /* Covers the wider gap, so the pointer can still move onto it without it closing */
+  &::before {
+    height: 0.75rem;
+  }
 
-/* Spreads the rows through the space above the footer */
-.lists {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  gap: 2rem;
+  :global(.wg-hint-title) {
+    font-family: var(--font-body);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 0.05em;
+    color: var(--color-primary);
+    text-wrap: balance;
+  }
+
+  :global(.wg-hint-steps) {
+    gap: 0.5rem;
+    color: var(--color-ink);
+  }
+
+  :global(.wg-hint-step) {
+    gap: 0.75rem;
+  }
+
+  :global(.wg-hint-icon) {
+    width: 1.5rem;
+    font-size: 1.25rem;
+  }
+
+  /* Styled like the site's dark buttons */
+  :global(.wg-hint-more) {
+    margin-top: 0.25rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-ink);
+    color: var(--color-surface);
+    font-family: var(--font-body);
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+  }
 }

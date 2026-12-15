@@ -1,3 +1,4 @@
+import { cx } from 'lib/cx'
 import styles from './Wave.module.css'
 
 // Enough copies of the curve to cover each layer across its whole drift, at
@@ -25,10 +26,15 @@ const Layer = () => (
   </div>
 )
 
+interface Props {
+  // Dark to lead into one of the dark bands, rather than the page background
+  isDark?: boolean
+}
+
 // Three translucent layers of the same curve, drifting at different speeds,
 // so the edge it sits on appears to ripple. Purely decorative
-export const Wave = () => (
-  <div className={styles.wave} aria-hidden='true'>
+export const Wave = ({ isDark = false }: Props) => (
+  <div className={cx(styles.wave, isDark && styles.dark)} aria-hidden='true'>
     <Layer />
     <Layer />
     <Layer />

@@ -1,0 +1,114 @@
+.intro {
+  display: grid;
+  gap: 3rem;
+  padding: 2rem var(--gutter) 0;
+  max-width: var(--content-width);
+  margin-inline: auto;
+
+  @media (min-width: 64rem) {
+    grid-template-columns: 2fr 1fr;
+    align-items: end;
+    gap: 5rem;
+  }
+}
+
+.text {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+}
+
+.label {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: 0.15em;
+  color: var(--color-ink);
+}
+
+.year {
+  opacity: 0.6;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-display);
+  font-weight: 400;
+  line-height: 0.9;
+  color: var(--color-primary);
+  text-wrap: balance;
+}
+
+.summary {
+  margin: 0;
+  max-width: 40rem;
+  font-family: var(--font-copy);
+  font-size: var(--font-size-lead);
+  line-height: 1.5;
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+
+/* Matches the home page's "View project" links */
+.link {
+  margin-top: 0.5rem;
+  padding: 1rem 1.5rem;
+  border: none;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font: inherit;
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  cursor: pointer;
+
+  &::after {
+    content: '→';
+    display: inline-block;
+    margin-left: 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      transition: translate 0.3s ease;
+    }
+
+    &:hover::after {
+      translate: 0.25rem 0;
+    }
+  }
+}
+
+.facts {
+  display: grid;
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+  padding-block: 0.75rem;
+  border-top: 0.0625rem solid rgb(0 0 0 / 0.2);
+
+  dt {
+    font-size: 1.25rem;
+    letter-spacing: 0.1em;
+    color: var(--color-ink);
+    opacity: 0.6;
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--font-copy);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink);
+  }
+}
+
+.missing {
+  font-style: italic;
+  opacity: 0.5;
+}

@@ -1,0 +1,71 @@
+/* A dark band, so the about section reads as a break between the intro and the work */
+.about {
+  position: relative;
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+/* A zero-height line along the top edge. The wave sits on it and rises over
+   the end of the section above, which has the room in its bottom padding */
+.edge {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+}
+
+.inner {
+  display: grid;
+  gap: 2rem;
+  padding: var(--section-space) var(--gutter);
+  max-width: var(--content-width);
+  margin-inline: auto;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: 1fr 2fr;
+    gap: 4rem;
+  }
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-heading);
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.body {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+.copy {
+  margin: 0;
+  font-family: var(--font-copy);
+  font-size: var(--font-size-lead);
+  line-height: 1.5;
+}
+
+.subheading {
+  margin: 1rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+
+.toolkit {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.75rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding-block: 0.5rem;
+    border-top: 0.0625rem solid rgb(255 255 255 / 0.25);
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
+  }
+}

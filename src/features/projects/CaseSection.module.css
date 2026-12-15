@@ -1,0 +1,72 @@
+.section {
+  display: grid;
+  gap: 1.5rem;
+  padding: var(--case-space) var(--gutter) 0;
+  max-width: var(--content-width);
+  margin-inline: auto;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: 1fr 2fr;
+    gap: 4rem;
+  }
+}
+
+/* Stays in view beside long copy on wide screens */
+.head {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+
+  @media (min-width: 48rem) {
+    position: sticky;
+    top: 2rem;
+  }
+}
+
+.number {
+  font-size: 1.25rem;
+  letter-spacing: 0.15em;
+  color: var(--color-ink);
+  opacity: 0.6;
+}
+
+.heading {
+  margin: 0;
+  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+  font-weight: 400;
+  line-height: 0.95;
+  color: var(--color-primary);
+  text-wrap: balance;
+}
+
+.body {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  max-width: 44rem;
+}
+
+.copy {
+  margin: 0;
+  font-family: var(--font-copy);
+  font-size: var(--font-size-lead);
+  line-height: 1.6;
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+
+.placeholder {
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  border: 0.125rem dashed currentColor;
+  font-family: var(--font-copy);
+  font-size: 1rem;
+  line-height: 1.5;
+  /* Takes the colour of the band it's in, light or dark */
+  color: inherit;
+  opacity: 0.7;
+
+  strong {
+    font-weight: 700;
+  }
+}

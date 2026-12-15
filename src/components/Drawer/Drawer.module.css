@@ -1,5 +1,6 @@
 .drawer {
-  position: absolute;
+  /* Covers the viewport wherever the page is scrolled to */
+  position: fixed;
   top: 0;
   bottom: 0;
   left: 0;
@@ -9,15 +10,16 @@
   opacity: 0;
   overflow-x: hidden;
   overflow-y: scroll;
+  /* Reaching either end of the drawer doesn't carry on scrolling the page underneath */
+  overscroll-behavior: contain;
 }
 
-/* Matches the menu button in SiteShell, so it sits exactly where that was */
+/* Styled like the gesture toggle in SiteShell */
 .close {
   position: absolute;
   top: 1rem;
   right: 1rem;
   border: 0.25rem solid var(--color-ink);
-  border-radius: 0.25rem;
   color: var(--color-ink);
   background: var(--color-surface);
   padding: 1rem;

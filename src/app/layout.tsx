@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import { ReactNode } from 'react'
-import { SITE_NAME } from 'utils'
+import { SITE_NAME, SITE_URL } from 'utils'
 
 import './globals.css'
 
 export const metadata: Metadata = {
   // Makes relative og:url values absolute in link previews
-  metadataBase: new URL(
-    process.env.SITE_URL || 'https://gwgreenltd-f6324.web.app'
-  ),
+  metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: `Web and hardware projects by ${SITE_NAME}`,
   openGraph: { siteName: SITE_NAME, type: 'website', url: '/' },

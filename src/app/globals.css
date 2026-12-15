@@ -9,6 +9,20 @@
   --font-body: 'Bebas Neue', 'Fira Sans', sans-serif;
   /* Body copy; Roboto 400 is loaded from Google Fonts in the root layout */
   --font-copy: 'Roboto', 'Helvetica', 'Arial', sans-serif;
+  /* The eyes' background */
+  --color-muted: #eee;
+
+  /* Home page layout */
+  --gutter: clamp(1rem, 5vw, 3rem);
+  --section-space: clamp(4rem, 12vw, 9rem);
+  /* Between the sections of a project's case study, which come thicker and faster */
+  --case-space: clamp(3rem, 7vw, 5.5rem);
+  --content-width: 90rem;
+
+  /* Bebas is condensed, so headings can run large */
+  --font-size-display: clamp(3rem, 9vw, 8rem);
+  --font-size-heading: clamp(2.5rem, 6vw, 5rem);
+  --font-size-lead: clamp(1.125rem, 1.6vw, 1.375rem);
 }
 
 @layer reset {
@@ -44,11 +58,27 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Glides down from the hero's scroll cue */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* The home page scrolls as a whole; the 404 page fills the screen */
   html,
   body,
   #root {
     height: 100%;
-    max-height: 100%;
+  }
+
+  /* Hidden on screen, still read out by screen readers */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

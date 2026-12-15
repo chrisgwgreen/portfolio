@@ -1,0 +1,12 @@
+/* Positioned, and after the about band in the page, so its wave draws over that band */
+.work {
+  position: relative;
+}
+
+/* A zero-height line along the top edge. The wave sits on it and rises over
+   the end of the about band, which has the room in its bottom padding */
+.edge {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+}

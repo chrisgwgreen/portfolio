@@ -24,14 +24,6 @@ test('home', async ({ page }) => {
   await expect(page).toHaveScreenshot('home.png')
 })
 
-test('menu open', async ({ page }) => {
-  await page.goto('/')
-  await settle(page)
-  await page.getByRole('button', { name: 'Menu' }).click()
-  await settle(page)
-  await expect(page).toHaveScreenshot('menu.png')
-})
-
 test('project page', async ({ page }) => {
   await page.goto('/projects/alexa-lamp')
   await settle(page)
@@ -63,13 +55,4 @@ test('project loading', async ({ page }) => {
   await page.goto('/projects/alexa-lamp')
   await settle(page)
   await expect(page).toHaveScreenshot('project-loading.png')
-})
-
-test('menu loading', async ({ page }) => {
-  await blockImages(page)
-  await page.goto('/')
-  await settle(page)
-  await page.getByRole('button', { name: 'Menu' }).click()
-  await settle(page)
-  await expect(page).toHaveScreenshot('menu-loading.png')
 })

@@ -1,190 +1,148 @@
 'use client'
 
-import { AnimatedTitle } from 'components/AnimatedTitle/AnimatedTitle'
+import { DrawerScroller } from 'components/Drawer/Drawer'
 import { Footer } from 'components/Footer/Footer'
-import { Lightbox } from 'components/Lightbox/Lightbox'
-import { Spinner } from 'components/Spinner/Spinner'
-import { VideoModal } from 'components/VideoModal/VideoModal'
 import { Wave } from 'components/Wave/Wave'
-import { parseYouTubeUrl } from 'lib/youtube'
-import Image from 'next/image'
-import { useEffect, useState } from 'react'
-import Gallery, { PhotoProps, RenderImageProps } from 'react-photo-gallery'
-import { animated, useSpring } from '@react-spring/web'
-import { Media, Project } from 'types'
+import { useReveal } from 'hooks/useReveal'
+import { useContext, useRef } from 'react'
+import { Project } from 'types'
+import { CaseSection, Paragraphs } from './CaseSection'
+import { AFTER, getNextProject, getStoryText, IS_DRAFTING, STORY } from './caseStudy'
+import { DataContext } from './DataContext'
+import { NextProject } from './NextProject'
+import { ProjectGallery } from './ProjectGallery'
+import { ProjectHero } from './ProjectHero'
+import { ProjectIntro } from './ProjectIntro'
+import { ProjectTech } from './ProjectTech'
 import styles from './SelectedProject.module.css'
 
 interface Props {
   selectedProject: Project
 }
 
-// How long each hero image shows before fading to the next, in ms
-const HERO_INTERVAL = 6000
-
-// Each photo is a button that opens it in the lightbox. The gallery calls this
-// as a function rather than rendering it, so the key it passes has to be applied here
-const GalleryImage = (props: RenderImageProps & { key?: string }) => {
-  const { key, photo, margin, index, onClick } = props
-
-  return (
-    <button
-      key={key}
-      type='button'
-      className={styles.photo}
-      style={{ margin }}
-      aria-label={`Enlarge image ${index + 1}`}
-      onClick={e => onClick?.(e, { ...photo, index })}
-    >
-      {/* The gallery lays photos out at fractional sizes, which next/image would round */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={photo.src} width={photo.width} height={photo.height} alt='' />
-    </button>
-  )
-}
-
-export const SelectedProject = (props: Props) => {
+// A project's case study, laid out like the home page: an intro with the key
+// facts, numbered sections, a dark technology band, the gallery, and on to the next
+export const SelectedProject = ({ selectedProject: project }: Props) => {
+  const container = useRef<HTMLElement>(null)
+  const scroller = useContext(DrawerScroller)
+  const { projects } = useContext(DataContext)
   const {
-    selectedProject: { title, copy, media, link }
-  } = props
+    type,
+    title,
+    media,
+    stack = [],
+    parts = [],
+    outcome = '',
+    metrics = [],
+    lessons = [],
+    nextSteps = ''
+  } = project
 
-  const [photos, setPhotos] = useState<PhotoProps[] | null>(null)
-  const [lightboxIndex, setLightboxIndex] = useState(0)
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false)
-  // Drops hero images that fail to load, leaving the placeholder rather than a broken image
-  const [failedHeroSrcs, setFailedHeroSrcs] = useState<string[]>([])
-  const [heroIndex, setHeroIndex] = useState(0)
-  const [isVideoOpen, setIsVideoOpen] = useState(false)
+  useReveal(container, { scroller })
 
-  // A YouTube link plays in a modal rather than sending the visitor away
-  const video = link ? parseYouTubeUrl(link) : null
+  const story = STORY.map(section => ({
+    ...section,
+    text: getStoryText(project, section.field)
+  }))
 
-  const spring = useSpring({
-    opacity: photos && photos.length > 0 ? 1 : 0
-  })
+  const isEmpty: Record<string, boolean> = {
+    ...Object.fromEntries(story.map(({ id, text }) => [id, !text])),
+    tech: stack.length === 0 && (type !== 'hardware' || parts.length === 0),
+    outcome: !outcome && metrics.length === 0,
+    lessons: lessons.length === 0,
+    nextSteps: !nextSteps
+  }
 
-  useEffect(() => {
-    const loadImage = async (image: Media) => {
-      return new Promise((resolve, reject) => {
-        var img = new window.Image()
-
-        img.onload = function () {
-          resolve({
-            src: img.src,
-            width: img.width,
-            height: img.height
-          })
-        }
-
-        img.src = image.src
-      })
-    }
-
-    Promise.all(media.map(image => loadImage(image))).then(photos => {
-      setPhotos(photos as PhotoProps[])
-    })
-  }, [media])
-
-  const heroes = media.filter(({ src }) => !failedHeroSrcs.includes(src))
-  const activeHero = heroIndex % Math.max(heroes.length, 1)
-
-  // Cycle through the project's images, unless the visitor prefers less motion
-  useEffect(() => {
-    if (heroes.length < 2) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const timer = setInterval(() => setHeroIndex(i => i + 1), HERO_INTERVAL)
-
-    return () => clearInterval(timer)
-  }, [heroes.length])
+  // Sections are numbered in order, counting only those that are shown
+  const numbers: Record<string, number> = Object.fromEntries(
+    Object.keys(isEmpty)
+      .filter(id => !isEmpty[id] || IS_DRAFTING)
+      .map((id, index) => [id, index + 1])
+  )
 
   return (
-    <>
+    <article ref={container}>
+      <ProjectHero media={media} />
+      <ProjectIntro project={project} />
+
+      {story.map(({ id, heading, prompt, text }) => (
+        <CaseSection
+          key={id}
+          id={id}
+          number={numbers[id]}
+          heading={heading}
+          prompt={prompt}
+          isEmpty={isEmpty[id]}
+        >
+          <Paragraphs text={text} />
+        </CaseSection>
+      ))}
+
+      <ProjectTech project={project} number={numbers.tech} />
+
       {media.length > 0 && (
-        <div className={styles.hero}>
-          {/* Stacked, with the active one faded in over the rest. The first is
-              the first thing a project page shows, so it loads first */}
-          {heroes.map(({ src }, index) => (
-            <Image
-              key={src}
-              className={styles.heroImage}
-              data-active={index === activeHero}
-              src={src}
-              alt=''
-              fill
-              sizes='100vw'
-              loading={index === 0 ? 'eager' : 'lazy'}
-              fetchPriority={index === 0 ? 'high' : 'auto'}
-              onError={() => setFailedHeroSrcs(srcs => [...srcs, src])}
-            />
-          ))}
-          <div className={styles.heroDots} />
-          <Wave />
-        </div>
-      )}
-      <div className={styles.project}>
-        <div className={styles.content}>
-          <AnimatedTitle title={title} />
-          <p className={styles.copy}>{copy}</p>
-        </div>
-        {!photos && (
-          <div className={styles.loading}>
-            <Spinner />
+        <section className={styles.gallery} aria-labelledby='case-gallery-heading'>
+          {/* Rises out of the dark band above, back into the page */}
+          <div className={styles.edge}>
+            <Wave />
           </div>
+          <div className={styles.inner}>
+            <h2 id='case-gallery-heading' className={styles.galleryHeading} data-animate='rise'>
+              Gallery
+            </h2>
+            <ProjectGallery media={media} title={title} />
+          </div>
+        </section>
+      )}
+
+      <CaseSection
+        id='outcome'
+        number={numbers.outcome}
+        heading={AFTER.outcome.heading}
+        prompt={AFTER.outcome.prompt}
+        isEmpty={isEmpty.outcome}
+      >
+        {metrics.length > 0 && (
+          <dl className={styles.metrics}>
+            {metrics.map(({ value, label }) => (
+              <div key={label} className={styles.metric} data-animate='rise'>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         )}
-        <animated.div className={styles.gallery} style={spring}>
-          {/* React 19 ignores the library's defaultProps, so pass its defaults explicitly */}
-          {photos && (
-            <Gallery
-              photos={photos}
-              margin={10}
-              direction='row'
-              targetRowHeight={300}
-              renderImage={GalleryImage}
-              onClick={(_, { index }) => {
-                setLightboxIndex(index)
-                setIsLightboxOpen(true)
-              }}
-            />
-          )}
-        </animated.div>
-        {photos && (
-          <Lightbox
-            photos={photos}
-            index={lightboxIndex}
-            isOpen={isLightboxOpen}
-            label={title}
-            onIndexChange={setLightboxIndex}
-            onClose={() => setIsLightboxOpen(false)}
-          />
-        )}
-        {video ? (
-          <>
-            <button
-              type='button'
-              className={styles.link}
-              onClick={() => setIsVideoOpen(true)}
-            >
-              WATCH VIDEO
-            </button>
-            <VideoModal
-              video={video}
-              isOpen={isVideoOpen}
-              label={title}
-              onClose={() => setIsVideoOpen(false)}
-            />
-          </>
-        ) : link && (
-          <a
-            className={styles.link}
-            href={link}
-            target='_blank'
-            rel='noreferrer'
-          >
-            LINK
-          </a>
-        )}
-      </div>
+        <Paragraphs text={outcome} />
+      </CaseSection>
+
+      <CaseSection
+        id='lessons'
+        number={numbers.lessons}
+        heading={AFTER.lessons.heading}
+        prompt={AFTER.lessons.prompt}
+        isEmpty={isEmpty.lessons}
+      >
+        <ol className={styles.lessons}>
+          {lessons.map(lesson => (
+            <li key={lesson} data-animate='rise'>
+              {lesson}
+            </li>
+          ))}
+        </ol>
+      </CaseSection>
+
+      <CaseSection
+        id='next-steps'
+        number={numbers.nextSteps}
+        heading={AFTER.nextSteps.heading}
+        prompt={AFTER.nextSteps.prompt}
+        isEmpty={isEmpty.nextSteps}
+      >
+        <Paragraphs text={nextSteps} />
+      </CaseSection>
+
+      <NextProject project={getNextProject(Object.values(projects ?? {}), project)} />
       <Footer />
-    </>
+    </article>
   )
 }
