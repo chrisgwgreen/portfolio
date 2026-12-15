@@ -2,6 +2,7 @@
 
 import { useWindowSize } from 'hooks'
 import { useEffect, useRef } from 'react'
+import { useGestureFrame } from 'react-window-gestures'
 import * as THREE from 'three'
 import { EYE_SIZE } from 'utils'
 import styles from './Eyes.module.css'
@@ -26,14 +27,30 @@ interface Eye {
 interface Props {
   // Eyes search around on their own, and only follow the pointer while it moves
   wander?: boolean
+  // Follow a hand tracked by gesture control. Needs to be inside <WindowGestures>
+  followHand?: boolean
+}
+
+type LookAt = (x: number, y: number) => void
+
+// Its own component, as the gesture hook only works inside <WindowGestures>
+const HandGaze = ({ lookAt }: { lookAt: { current: LookAt | null } }) => {
+  // Gesture frames give the hand's position as a fraction of the screen
+  useGestureFrame(({ hand, x, y }) => {
+    if (hand) lookAt.current?.(x * window.innerWidth, y * window.innerHeight)
+  })
+
+  return null
 }
 
 // How long the eyes keep following the pointer after it stops, when wandering
 const POINTER_HOLD_MS = 1500
 
-export const Eyes = ({ wander = false }: Props) => {
+export const Eyes = ({ wander = false, followHand = false }: Props) => {
   const eyeWrapper = useRef<HTMLDivElement>(null!)
   const { windowWidth } = useWindowSize()
+  // Set by the scene below, so a tracked hand steers the eyes like the mouse does
+  const lookAtPoint = useRef<LookAt | null>(null)
 
   useEffect(() => {
     const eyeWrapperCurrent = eyeWrapper.current
@@ -189,6 +206,7 @@ export const Eyes = ({ wander = false }: Props) => {
     }
 
     renderScene()
+    lookAtPoint.current = handlePointer
 
     if (isWandering) {
       wanderFrame = requestAnimationFrame(handleWander)
@@ -199,6 +217,7 @@ export const Eyes = ({ wander = false }: Props) => {
     eyeWrapperCurrent.appendChild(renderer.domElement)
 
     return () => {
+      lookAtPoint.current = null
       cancelAnimationFrame(wanderFrame)
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('touchmove', handleTouchMove)
@@ -219,5 +238,10 @@ export const Eyes = ({ wander = false }: Props) => {
     }
   }, [windowWidth, wander])
 
-  return <div className={styles.eyes} ref={eyeWrapper} />
+  return (
+    <>
+      <div className={styles.eyes} ref={eyeWrapper} />
+      {followHand && <HandGaze lookAt={lookAtPoint} />}
+    </>
+  )
 }

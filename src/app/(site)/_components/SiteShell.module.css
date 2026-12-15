@@ -1,7 +1,13 @@
-.menuButton {
+.controls {
   position: absolute;
   top: 1rem;
   right: 1rem;
+  display: flex;
+  gap: 1rem;
+  z-index: 2;
+}
+
+.button {
   border: 0.25rem solid var(--color-ink);
   border-radius: 0.25rem;
   color: var(--color-ink);
@@ -11,7 +17,12 @@
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-raised);
-  z-index: 2;
+
+  /* Inverted while the camera is on */
+  &[aria-pressed='true'] {
+    color: var(--color-surface);
+    background: var(--color-ink);
+  }
 }
 
 .menu {

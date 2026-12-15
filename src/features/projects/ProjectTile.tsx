@@ -36,18 +36,20 @@ export const ProjectTile = (props: Props) => {
   })
 
   return (
-    <animated.div
+    // A real button, so it can be reached by keyboard and clicked by gesture control
+    <animated.button
+      type='button'
       className={styles.tile}
       style={spring}
       onMouseEnter={() => api.start(updateHover(true))}
       onMouseLeave={() => api.start(updateHover(false))}
-      onClick={onClick && onClick}
+      onClick={onClick}
     >
       {src && <LazyImage alt={alt} src={src} />}
       <div className={styles.caption}>
         <span className={styles.title}>{title}</span>
         {subtitle && <span className={styles.subtitle}>{subtitle}</span>}
       </div>
-    </animated.div>
+    </animated.button>
   )
 }

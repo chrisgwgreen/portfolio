@@ -1,4 +1,11 @@
 .tile {
+  /* Clears the button defaults */
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-align: inherit;
+  color: inherit;
+  background: none;
   /* The caption stretches, so tiles in a row end level whether or not they have a summary */
   display: flex;
   flex-direction: column;

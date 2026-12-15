@@ -35,6 +35,9 @@ importers:
       react-photo-gallery:
         specifier: ^8.0.0
         version: 8.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-window-gestures:
+        specifier: file:vendor/react-window-gestures-0.1.0.tgz
+        version: file:vendor/react-window-gestures-0.1.0.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       three:
         specifier: 0.187.0
         version: 0.187.0
@@ -653,6 +656,9 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@mediapipe/tasks-vision@1.2.2':
+    resolution: {integrity: sha512-Z7BikxnTvlKgc3d/Nw+LV6B0xyAACxYeAHHUu/xUhm1SV7jlExa9M37beiF/wZFoy0H+cs1PlIT2Z4km02UEHQ==}
 
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
@@ -2198,6 +2204,14 @@ packages:
       react: ^16.8.0
       react-dom: ^16.8.0
 
+  react-window-gestures@file:vendor/react-window-gestures-0.1.0.tgz:
+    resolution: {integrity: sha512-VG2+ek5nhXp0fuAWoZUDhHWYip1sB0A21q//5Kcwlpo5L/LY66As0nOx05AMCMmG61KBQ81JCchVSAlMgJy9NA==, tarball: file:vendor/react-window-gestures-0.1.0.tgz}
+    version: 0.1.0
+    hasBin: true
+    peerDependencies:
+      react: '>=18'
+      react-dom: '>=18'
+
   react@19.3.1:
     resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
     engines: {node: '>=0.10.0'}
@@ -3245,6 +3259,8 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@mediapipe/tasks-vision@1.2.2': {}
 
   '@next/env@16.4.6': {}
 
@@ -4967,6 +4983,12 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       resize-observer-polyfill: 1.5.1
+
+  react-window-gestures@file:vendor/react-window-gestures-0.1.0.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      '@mediapipe/tasks-vision': 1.2.2
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   react@19.3.1: {}
 
