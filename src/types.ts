@@ -72,6 +72,8 @@ export interface Media {
 export type ProjectType = 'web' | 'hardware'
 
 export interface Project {
+  // The Firestore document id, which the editor saves to
+  id?: string
   type: ProjectType
   title: string
   slug: string
@@ -138,4 +140,27 @@ export interface ProjectModel {
 export interface Metric {
   value: string
   label: string
+}
+
+export interface ClientLogo {
+  name: string
+  src: string
+  // The image's own size, so each logo can be scaled to a similar weight
+  width: number
+  height: number
+}
+
+export interface SocialLink {
+  label: string
+  href: string
+}
+
+// The home page copy, stored in Firestore at site/home. Fields not set there
+// fall back to the defaults in features/home/content.ts
+export interface SiteContent {
+  intro: { headline: string; copy: string; disciplines: string[] }
+  about: { heading: string; paragraphs: string[]; toolkit: string[] }
+  moreWork: { heading: string; copy: string }
+  contact: { heading: string; copy: string; email: string; links: SocialLink[] }
+  clients: { heading: string; logos: ClientLogo[] }
 }

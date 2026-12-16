@@ -1,4 +1,6 @@
-// Copy for the home page sections. DRAFT: rewrite in your own words before it ships
+// The home page copy as it was first written. The live copy is in Firestore at
+// site/home and is edited on the page; anything not set there falls back to this
+import { SiteContent } from 'types'
 
 export const INTRO = {
   headline: 'I build web apps, and the interactive things around them',
@@ -64,4 +66,12 @@ export const CLIENTS = {
     { name: 'Three', src: '/logos/three.svg', width: 25, height: 32 },
     { name: 'Vodafone', src: '/logos/vodafone.png', width: 200, height: 200 }
   ]
+}
+
+export const DEFAULT_SITE: SiteContent = {
+  intro: INTRO,
+  about: ABOUT,
+  moreWork: MORE_WORK,
+  contact: CONTACT,
+  clients: CLIENTS
 }

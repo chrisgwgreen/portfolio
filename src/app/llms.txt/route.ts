@@ -1,5 +1,5 @@
-import { ABOUT, CONTACT, INTRO } from 'features/home/content'
 import { getProjects } from 'lib/projects'
+import { getSite } from 'lib/site'
 import { getDescription, getShowcase } from 'lib/showcase'
 import { getProfileLinks, getProjectUrl } from 'lib/structuredData'
 import { Project } from 'types'
@@ -18,24 +18,26 @@ const toSection = (heading: string, projects: Project[]) =>
 // the same copy and projects as the pages
 export const GET = async () => {
   const projects = Object.values(await getProjects())
+  const site = await getSite()
+  const { intro, about, contact } = site
   const ordered = (type: Project['type']) => {
     const { featured, others } = getShowcase(projects, type)
     return featured ? [featured, ...others] : others
   }
 
-  const contact = [
-    `- Email: ${CONTACT.email}`,
-    ...getProfileLinks().map(({ label, href }) => `- ${label}: ${href}`)
+  const contactLines = [
+    `- Email: ${contact.email}`,
+    ...getProfileLinks(site).map(({ label, href }) => `- ${label}: ${href}`)
   ]
 
   const text = [
     `# ${AUTHOR_NAME} (${SITE_NAME})`,
-    `> ${INTRO.headline}. ${INTRO.copy}`,
-    ...ABOUT.paragraphs,
-    `Toolkit: ${ABOUT.toolkit.join(', ')}.`,
+    `> ${intro.headline}. ${intro.copy}`,
+    ...about.paragraphs,
+    `Toolkit: ${about.toolkit.join(', ')}.`,
     toSection('Software projects', ordered('web')),
     toSection('Hardware projects', ordered('hardware')),
-    ['## Contact', '', CONTACT.copy, '', ...contact].join('\n')
+    ['## Contact', '', contact.copy, '', ...contactLines].join('\n')
   ].join('\n\n')
 
   return new Response(`${text}\n`, {

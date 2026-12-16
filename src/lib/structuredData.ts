@@ -1,5 +1,4 @@
-import { ABOUT, CONTACT, INTRO } from 'features/home/content'
-import { Project } from 'types'
+import { Project, SiteContent } from 'types'
 import { AUTHOR_NAME, SITE_NAME, SITE_URL } from 'utils'
 import { getDescription } from './showcase'
 
@@ -10,10 +9,11 @@ export const getProjectUrl = ({ slug }: Project) =>
   `${SITE_URL}/projects/${slug}`
 
 // Profiles are only listed once they're filled in, as on the page
-export const getProfileLinks = () => CONTACT.links.filter(({ href }) => href)
+export const getProfileLinks = ({ contact }: SiteContent) =>
+  contact.links.filter(({ href }) => href)
 
 // Who the site is by, and what they do, for the home page
-export const getPersonJsonLd = () => ({
+export const getPersonJsonLd = (site: SiteContent) => ({
   '@context': 'https://schema.org',
   '@graph': [
     {
@@ -22,10 +22,10 @@ export const getPersonJsonLd = () => ({
       name: AUTHOR_NAME,
       url: SITE_URL,
       jobTitle: 'Web app developer and creative technologist',
-      description: INTRO.copy,
-      knowsAbout: [...INTRO.disciplines, ...ABOUT.toolkit],
-      email: `mailto:${CONTACT.email}`,
-      sameAs: getProfileLinks().map(({ href }) => href)
+      description: site.intro.copy,
+      knowsAbout: [...site.intro.disciplines, ...site.about.toolkit],
+      email: `mailto:${site.contact.email}`,
+      sameAs: getProfileLinks(site).map(({ href }) => href)
     },
     {
       '@type': 'WebSite',

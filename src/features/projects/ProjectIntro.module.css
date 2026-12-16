@@ -12,6 +12,11 @@
   }
 }
 
+/* The editor's project settings, across the top of the intro */
+.settings {
+  grid-column: 1 / -1;
+}
+
 .text {
   display: grid;
   gap: 1.25rem;

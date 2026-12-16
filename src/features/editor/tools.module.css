@@ -1,0 +1,114 @@
+/* Shared by the editor's panels: marked in the editor's green, so they read
+   as tools rather than part of the page */
+.panel {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 0.125rem dashed #3ecf8e;
+  background: rgb(62 207 142 / 0.06);
+  font-family: var(--font-copy);
+  font-size: 1rem;
+  color: var(--color-ink);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  input,
+  select {
+    padding: 0.375rem 0.5rem;
+    border: 0.125rem solid var(--color-ink);
+    background: var(--color-surface);
+    font: inherit;
+  }
+}
+
+.button {
+  padding: 0.375rem 0.75rem;
+  border: 0.125rem solid var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.danger {
+  border-color: #b00020;
+  color: #b00020;
+}
+
+/* A grid of thumbnails, each with its own small controls */
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  display: grid;
+  gap: 0.5rem;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: var(--color-surface);
+    border: 0.0625rem solid rgb(0 0 0 / 0.15);
+  }
+}
+
+.thumbTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+
+  .button {
+    padding: 0.125rem 0.5rem;
+    font-size: 1rem;
+  }
+}
+
+/* A real file input, hidden behind a button that looks like the others */
+.upload {
+  position: relative;
+  display: inline-block;
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:focus-within .button {
+    outline: 0.2rem solid var(--color-ink);
+    outline-offset: 0.2rem;
+  }
+}

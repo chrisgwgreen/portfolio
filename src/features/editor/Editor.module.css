@@ -1,0 +1,71 @@
+/* Pinned to the top left, above the page and the project drawer */
+.bar {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  font-size: 1.125rem;
+  letter-spacing: 0.08em;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Green while the page shows live Firestore data */
+.dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: #3ecf8e;
+}
+
+.save {
+  min-width: 5ch;
+  font-family: var(--font-copy);
+  font-size: 1rem;
+  letter-spacing: normal;
+  opacity: 0.8;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.button {
+  padding: 0.375rem 0.75rem;
+  border: 0.125rem solid currentColor;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+
+  /* Edit mode on */
+  &[aria-pressed='true'] {
+    background: #3ecf8e;
+    border-color: #3ecf8e;
+    color: var(--color-primary);
+  }
+}
+
+/* Opens the GitHub run, to watch a publish or see why it failed */
+.link {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}

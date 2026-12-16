@@ -1,0 +1,30 @@
+/* A dashed outline marks everything that can be edited, solid while typing */
+.editable {
+  outline: 0.125rem dashed rgb(62 207 142 / 0.9);
+  outline-offset: 0.25rem;
+  cursor: text;
+  /* Keeps an empty field big enough to click into */
+  min-width: 4ch;
+  min-height: 1lh;
+
+  &:hover {
+    outline-style: solid;
+  }
+
+  &:focus {
+    outline: 0.1875rem solid #3ecf8e;
+    background: rgb(62 207 142 / 0.08);
+  }
+
+  &:empty::before {
+    content: attr(data-placeholder);
+    opacity: 0.45;
+    font-style: italic;
+    pointer-events: none;
+  }
+}
+
+.multiline {
+  display: block;
+  white-space: pre-wrap;
+}

@@ -2,6 +2,7 @@
 
 import { Footer } from 'components/Footer/Footer'
 import { Wave } from 'components/Wave/Wave'
+import { useEditor } from 'features/editor/context'
 import { DataContext } from 'features/projects/DataContext'
 import { useReveal } from 'hooks/useReveal'
 import { getShowcase } from 'lib/showcase'
@@ -28,7 +29,9 @@ export const Home = ({ onSelectProject }: Props) => {
   const software = getShowcase(all, 'web')
   const hardware = getShowcase(all, 'hardware')
 
-  useReveal(container)
+  const { isEditing } = useEditor()
+
+  useReveal(container, { isPaused: isEditing })
 
   return (
     <div ref={container}>

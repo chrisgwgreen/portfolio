@@ -8,6 +8,9 @@ const EASE = 'expo.out'
 interface Options {
   // The element that scrolls, when it isn't the page, such as a drawer
   scroller?: HTMLElement | null
+  // Undoes the animations and leaves everything in place, e.g. while editing,
+  // as split and moving text can't be typed into
+  isPaused?: boolean
 }
 
 // Scroll animations for everything inside `container` that opts in with a
@@ -15,10 +18,12 @@ interface Options {
 // it's rendered, with nothing hidden or moving
 export const useReveal = (
   container: RefObject<HTMLElement | null>,
-  { scroller }: Options = {}
+  { scroller, isPaused = false }: Options = {}
 ) => {
   useGSAP(
     () => {
+      if (isPaused) return
+
       const q = gsap.utils.selector(container)
       const mm = gsap.matchMedia()
       const scroll = scroller ?? undefined
@@ -101,6 +106,7 @@ export const useReveal = (
         })
       })
     },
-    { scope: container, dependencies: [scroller] }
+    // revertOnUpdate puts headings back together when pausing
+    { scope: container, dependencies: [scroller, isPaused], revertOnUpdate: true }
   )
 }

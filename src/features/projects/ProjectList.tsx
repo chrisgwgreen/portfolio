@@ -1,30 +1,40 @@
+'use client'
+
 import { SwipeList } from 'components/SwipeList/SwipeList'
-import { Project } from 'types'
+import { useEditor } from 'features/editor/context'
+import dynamic from 'next/dynamic'
+import { Project, ProjectType } from 'types'
 import styles from './ProjectList.module.css'
 import { ProjectTile } from './ProjectTile'
 
+// Only downloaded while editing
+const NewProjectTile = dynamic(() => import('features/editor/NewProjectTile'), { ssr: false })
+
 interface Props {
   title: string
+  // The row's projects, for adding a new one to it while editing
+  type: ProjectType
   items: Project[]
   handleSelectedProject: (item: Project) => void
 }
 
 export const ProjectList = (props: Props) => {
-  const { title, items, handleSelectedProject } = props
+  const { title, type, items, handleSelectedProject } = props
+  const { isEditing } = useEditor()
 
-  const menuItems =
-    items &&
-    items.map((item: Project) => (
-      <ProjectTile
-        key={`project-list-tile-${item.title}`}
-        title={item.title}
-        subtitle={item.summary}
-        img={{
-          src: item.media && item.media.length > 0 ? item.media[0].src : ''
-        }}
-        onClick={() => handleSelectedProject(item)}
-      />
-    ))
+  const menuItems = items.map((item: Project) => (
+    <ProjectTile
+      key={`project-list-tile-${item.slug}`}
+      title={item.title}
+      subtitle={item.summary}
+      img={{
+        src: item.media && item.media.length > 0 ? item.media[0].src : ''
+      }}
+      onClick={() => handleSelectedProject(item)}
+    />
+  ))
+
+  if (isEditing) menuItems.push(<NewProjectTile key='new' type={type} label={title} />)
 
   return (
     <div key={`project-list-${title}`}>

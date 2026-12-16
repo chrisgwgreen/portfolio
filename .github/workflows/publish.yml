@@ -1,0 +1,40 @@
+# Builds the site from the current Firestore content and deploys it to
+# Firebase Hosting. Started by the editor's Publish button (through the
+# `publish` Cloud Function), or by hand from the Actions tab
+name: Publish
+
+on:
+  workflow_dispatch:
+
+# One publish at a time: a second press waits for the first to finish
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      # Uses the version in package.json's packageManager field
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Reads Firestore with the public web config in .env, like a local build
+      - run: pnpm build
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GWGREENLTD_F6324 }}
+          projectId: gwgreenltd-f6324
+          channelId: live
