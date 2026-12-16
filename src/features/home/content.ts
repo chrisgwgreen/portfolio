@@ -30,6 +30,12 @@ export const ABOUT = {
   ]
 }
 
+// The introduction to the rows of other projects, after the two featured ones
+export const MORE_WORK = {
+  heading: 'More work',
+  copy: 'Client builds from the day job, and the things I make in between: robots, lights, wearables and experiments. Scroll each row sideways, and pick any project for the full story.'
+}
+
 // Links are only shown once they're filled in
 export const CONTACT = {
   heading: 'Let’s make something',

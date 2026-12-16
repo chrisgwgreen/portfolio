@@ -1,8 +1,6 @@
 /* Sits along the bottom edge of its positioned parent, filled with the colour below it */
 .wave {
   --wave-color: var(--color-surface);
-  /* Shallower on a phone, so the curve doesn't eat into a shorter hero */
-  --wave-height: clamp(3rem, 12vw, 5.625rem);
 
   position: absolute;
   inset-inline: 0;

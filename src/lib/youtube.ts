@@ -33,3 +33,8 @@ export const parseYouTubeUrl = (link: string): YouTubeVideo | null => {
 // The privacy-enhanced player sets no cookies until the visitor plays the video
 export const youTubeEmbedUrl = (id: string) =>
   `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`
+
+// YouTube's own still for a video. The high quality one always exists, unlike
+// the full-size one, and is cropped to fit by the frame it's shown in
+export const youTubeThumbnailUrl = (id: string) =>
+  `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`

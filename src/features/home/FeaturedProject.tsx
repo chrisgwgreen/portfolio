@@ -35,6 +35,14 @@ export const FeaturedProject = (props: Props) => {
       className={cx(styles.featured, isReversed && styles.reversed)}
       aria-labelledby={`${id}-heading`}
     >
+      {/* First, so they head the section above the image once the layout stacks */}
+      <p className={styles.label} data-animate='rise'>
+        {label}
+        {year && <span className={styles.year}>{year}</span>}
+      </p>
+      <h2 id={`${id}-heading`} className={styles.title} data-animate='lines'>
+        {title}
+      </h2>
       {media.length > 0 && (
         <div className={styles.media} ref={setElement}>
           {/* A larger target for the pointer. The text link below is the one for keyboards */}
@@ -75,13 +83,6 @@ export const FeaturedProject = (props: Props) => {
         </div>
       )}
       <div className={styles.text}>
-        <p className={styles.label} data-animate='rise'>
-          {label}
-          {year && <span className={styles.year}>{year}</span>}
-        </p>
-        <h2 id={`${id}-heading`} className={styles.title} data-animate='lines'>
-          {title}
-        </h2>
         {summary && (
           <p className={styles.summary} data-animate='rise'>
             {summary}

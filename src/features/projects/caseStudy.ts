@@ -68,6 +68,22 @@ export const AFTER = {
   }
 }
 
+export const VIDEO = {
+  heading: 'Watch',
+  prompt:
+    'Add YouTube links in `videos`, each { url, title, copy }. Each becomes a section like this one: the title as its heading, a play button, and the copy explaining what the video shows.',
+  copyPrompt:
+    'What the video shows and what to look out for. A sentence or two is plenty.'
+}
+
+export const MODEL = {
+  heading: '3D model',
+  prompt:
+    'Add 3D models in `models`, each { url, title, copy }: an .stl, or a smaller .glb, uploaded to Firebase Storage. Each becomes a section like this one, with a model visitors can turn and zoom.',
+  copyPrompt:
+    'What the part is, how you designed it and how it was made: printed, cut or machined.'
+}
+
 export const TECH = {
   heading: 'Technology',
   stackPrompt:

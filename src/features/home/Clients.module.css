@@ -1,8 +1,9 @@
-/* Follows on from the intro, so it shares its column and skips the top spacing */
+/* Follows on from the intro, so it shares its column and skips the top spacing.
+   The about band's wave rises into the foot of it, so that's added below */
 .clients {
   display: grid;
   gap: 2rem;
-  padding: 0 var(--gutter) var(--section-space);
+  padding: 0 var(--gutter) calc(var(--section-space) + var(--wave-height));
   max-width: var(--content-width);
   margin-inline: auto;
 }

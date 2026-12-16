@@ -3,9 +3,33 @@
   /* Lets the rows scroll inside the column, rather than widening the page */
   grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
-  padding: var(--section-space) var(--gutter);
+  /* The contact band's wave rises into the foot of it, so that's added below */
+  padding: var(--section-space) var(--gutter)
+    calc(var(--section-space) + var(--wave-height));
   max-width: var(--content-width);
   margin-inline: auto;
+}
+
+/* The heading with a short introduction beside it on wide screens, as in the about band */
+.intro {
+  display: grid;
+  gap: 1.5rem;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: 1fr 2fr;
+    align-items: end;
+    gap: 4rem;
+  }
+}
+
+.copy {
+  margin: 0;
+  max-width: 44rem;
+  font-family: var(--font-copy);
+  font-size: var(--font-size-lead);
+  line-height: 1.5;
+  color: var(--color-ink);
+  text-wrap: pretty;
 }
 
 .heading {

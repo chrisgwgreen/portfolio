@@ -1,27 +1,47 @@
 .featured {
   display: grid;
-  gap: 2rem;
+  /* Stacked: the label and title, then the image, then the rest of the text */
+  grid-template-areas:
+    'label'
+    'title'
+    'media'
+    'text';
+  gap: 1rem;
   padding: var(--section-space) var(--gutter) 0;
   max-width: var(--content-width);
   margin-inline: auto;
 
+  /* Side by side: the label and title return to the top of the text, beside the image */
   @media (min-width: 64rem) {
     grid-template-columns: 3fr 2fr;
-    align-items: end;
-    gap: 4rem;
+    grid-template-rows: 1fr auto auto auto;
+    grid-template-areas:
+      'media .'
+      'media label'
+      'media title'
+      'media text';
+    gap: 1rem 4rem;
 
     &.reversed {
       grid-template-columns: 2fr 3fr;
-
-      .media {
-        order: 1;
-      }
+      grid-template-areas:
+        '. media'
+        'label media'
+        'title media'
+        'text media';
     }
   }
 }
 
 .media {
+  grid-area: media;
   position: relative;
+  /* More room around the image than between the label and title, when stacked */
+  margin-block: 0.5rem 1rem;
+
+  @media (min-width: 64rem) {
+    margin-block: 0;
+  }
 }
 
 .frame {
@@ -90,12 +110,14 @@
 }
 
 .text {
+  grid-area: text;
   display: grid;
   gap: 1rem;
   justify-items: start;
 }
 
 .label {
+  grid-area: label;
   display: flex;
   gap: 1rem;
   margin: 0;
@@ -109,6 +131,7 @@
 }
 
 .title {
+  grid-area: title;
   margin: 0;
   font-size: var(--font-size-heading);
   font-weight: 400;

@@ -98,6 +98,10 @@ export interface Project {
   approach?: string
   // Experiments, prototypes and dead ends
   research?: string
+  // YouTube videos, each shown as its own section with a play button and copy
+  videos?: ProjectVideo[]
+  // 3D models, each shown as its own section with an interactive viewer and copy
+  models?: ProjectModel[]
   // Languages, frameworks, services and tools
   stack?: string[]
   // Boards, sensors, motors and materials, for hardware
@@ -109,6 +113,26 @@ export interface Project {
   lessons?: string[]
   // What you'd do next, or differently
   nextSteps?: string
+}
+
+export interface ProjectVideo {
+  // A YouTube watch, youtu.be or shorts link
+  url: string
+  // The section's heading, e.g. "Demo" or "How it works"
+  title?: string
+  // What the video shows. Splits into paragraphs on blank lines
+  copy?: string
+}
+
+export interface ProjectModel {
+  // An .stl, .glb or .gltf file, such as a Firebase Storage download link
+  url: string
+  // The section's heading, e.g. "Enclosure"
+  title?: string
+  // What it is and how it was designed or made. Splits into paragraphs on blank lines
+  copy?: string
+  // Set to "z" if the model shows up lying on its side, as some CAD tools export Z up
+  upAxis?: 'y' | 'z'
 }
 
 export interface Metric {

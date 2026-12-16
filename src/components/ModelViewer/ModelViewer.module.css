@@ -1,0 +1,115 @@
+.viewer {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-muted);
+  box-shadow: var(--shadow-raised);
+  /* Shows when the model has the pointer */
+  outline: 0.25rem solid transparent;
+  outline-offset: -0.25rem;
+
+  canvas {
+    display: block;
+  }
+}
+
+.active {
+  outline-color: var(--color-ink);
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+  color: var(--color-ink);
+  opacity: 0.6;
+}
+
+/* Transparent over the whole model, with a label in the corner */
+.explore {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 1rem;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 0.25rem solid var(--color-ink);
+    outline-offset: -0.25rem;
+  }
+}
+
+/* Styled like the site's dark buttons */
+.exploreLabel {
+  padding: 0.5rem 1rem;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate 0.3s ease;
+
+    .explore:hover & {
+      translate: 0 -0.25rem;
+    }
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Outlined like the gesture toggle, filled while switched on */
+.tool {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem;
+  border: 0.1875rem solid var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-surface);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.hint {
+  font-family: var(--font-copy);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+  opacity: 0.7;
+}

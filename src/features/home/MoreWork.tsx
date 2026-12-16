@@ -1,5 +1,6 @@
 import { ProjectList } from 'features/projects/ProjectList'
 import { Project } from 'types'
+import { MORE_WORK } from './content'
 import styles from './MoreWork.module.css'
 
 interface Props {
@@ -14,9 +15,14 @@ export const MoreWork = (props: Props) => {
 
   return (
     <section className={styles.moreWork} aria-labelledby='more-work-heading'>
-      <h2 id='more-work-heading' className={styles.heading} data-animate='lines'>
-        More work
-      </h2>
+      <div className={styles.intro}>
+        <h2 id='more-work-heading' className={styles.heading} data-animate='lines'>
+          {MORE_WORK.heading}
+        </h2>
+        <p className={styles.copy} data-animate='rise'>
+          {MORE_WORK.copy}
+        </p>
+      </div>
       {software.length > 0 && (
         <ProjectList
           title='Software'

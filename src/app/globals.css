@@ -18,6 +18,9 @@
   /* Between the sections of a project's case study, which come thicker and faster */
   --case-space: clamp(3rem, 7vw, 5.5rem);
   --content-width: 90rem;
+  /* How far the waves rise into the section above them. Shallower on a phone,
+     so the curve doesn't eat into a shorter hero */
+  --wave-height: clamp(3rem, 12vw, 5.625rem);
 
   /* Bebas is condensed, so headings can run large */
   --font-size-display: clamp(3rem, 9vw, 8rem);
@@ -63,6 +66,19 @@
     html {
       scroll-behavior: smooth;
     }
+  }
+
+  /* The gestures library's hidden camera feed. The library's own styles arrive
+     with its JavaScript, so until then this keeps the video from sitting in
+     the page at full size and pushing everything down */
+  .wg-source-video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 2px;
+    opacity: 0;
+    pointer-events: none;
   }
 
   /* The home page scrolls as a whole; the 404 page fills the screen */

@@ -4,16 +4,27 @@ import { DrawerScroller } from 'components/Drawer/Drawer'
 import { Footer } from 'components/Footer/Footer'
 import { Wave } from 'components/Wave/Wave'
 import { useReveal } from 'hooks/useReveal'
+import { parseYouTubeUrl } from 'lib/youtube'
 import { useContext, useRef } from 'react'
 import { Project } from 'types'
 import { CaseSection, Paragraphs } from './CaseSection'
-import { AFTER, getNextProject, getStoryText, IS_DRAFTING, STORY } from './caseStudy'
+import {
+  AFTER,
+  getNextProject,
+  getStoryText,
+  IS_DRAFTING,
+  MODEL,
+  STORY,
+  VIDEO
+} from './caseStudy'
 import { DataContext } from './DataContext'
+import { ModelSection } from './ModelSection'
 import { NextProject } from './NextProject'
 import { ProjectGallery } from './ProjectGallery'
 import { ProjectHero } from './ProjectHero'
 import { ProjectIntro } from './ProjectIntro'
 import { ProjectTech } from './ProjectTech'
+import { VideoSection } from './VideoSection'
 import styles from './SelectedProject.module.css'
 
 interface Props {
@@ -30,6 +41,8 @@ export const SelectedProject = ({ selectedProject: project }: Props) => {
     type,
     title,
     media,
+    videos = [],
+    models = [],
     stack = [],
     parts = [],
     outcome = '',
@@ -45,8 +58,21 @@ export const SelectedProject = ({ selectedProject: project }: Props) => {
     text: getStoryText(project, section.field)
   }))
 
+  // Links that aren't YouTube are skipped rather than shown broken
+  const films = videos.flatMap((video, index) => {
+    const parsed = parseYouTubeUrl(video.url)
+    return parsed ? [{ ...video, id: `video-${index + 1}`, video: parsed }] : []
+  })
+
   const isEmpty: Record<string, boolean> = {
     ...Object.fromEntries(story.map(({ id, text }) => [id, !text])),
+    // One section per video, or a single prompt to add some while drafting
+    ...(films.length > 0
+      ? Object.fromEntries(films.map(({ id }) => [id, false]))
+      : { videos: true }),
+    ...(models.length > 0
+      ? Object.fromEntries(models.map((_, index) => [`model-${index + 1}`, false]))
+      : { models: true }),
     tech: stack.length === 0 && (type !== 'hardware' || parts.length === 0),
     outcome: !outcome && metrics.length === 0,
     lessons: lessons.length === 0,
@@ -77,6 +103,48 @@ export const SelectedProject = ({ selectedProject: project }: Props) => {
           <Paragraphs text={text} />
         </CaseSection>
       ))}
+
+      {films.length > 0 ? (
+        films.map(({ id, video, title: videoTitle, copy }) => (
+          <VideoSection
+            key={id}
+            id={id}
+            number={numbers[id]}
+            video={video}
+            title={videoTitle}
+            copy={copy}
+            projectTitle={title}
+          />
+        ))
+      ) : (
+        <CaseSection
+          id='videos'
+          number={numbers.videos}
+          heading={VIDEO.heading}
+          prompt={VIDEO.prompt}
+          isEmpty
+        />
+      )}
+
+      {models.length > 0 ? (
+        models.map((model, index) => (
+          <ModelSection
+            key={model.url}
+            id={`model-${index + 1}`}
+            number={numbers[`model-${index + 1}`]}
+            model={model}
+            projectTitle={title}
+          />
+        ))
+      ) : (
+        <CaseSection
+          id='models'
+          number={numbers.models}
+          heading={MODEL.heading}
+          prompt={MODEL.prompt}
+          isEmpty
+        />
+      )}
 
       <ProjectTech project={project} number={numbers.tech} />
 

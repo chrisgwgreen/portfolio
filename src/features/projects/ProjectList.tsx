@@ -1,6 +1,6 @@
-import { AnimatedTitle } from 'components/AnimatedTitle/AnimatedTitle'
 import { SwipeList } from 'components/SwipeList/SwipeList'
 import { Project } from 'types'
+import styles from './ProjectList.module.css'
 import { ProjectTile } from './ProjectTile'
 
 interface Props {
@@ -28,7 +28,11 @@ export const ProjectList = (props: Props) => {
 
   return (
     <div key={`project-list-${title}`}>
-      <AnimatedTitle isSmall title={title} />
+      {/* Rises in with the page's other headings. It's never resized as it
+          animates, so nothing below shifts when it appears */}
+      <h3 className={styles.title} data-animate='lines'>
+        {title}
+      </h3>
       <SwipeList>{menuItems}</SwipeList>
     </div>
   )
