@@ -4,15 +4,20 @@ import { SITE_NAME } from 'utils'
 // Projects without a year sort last, keeping their Firestore order
 const byNewest = (a: Project, b: Project) => (b.year ?? 0) - (a.year ?? 0)
 
-// The project a type's home page section leads with, and the rest of that type
-// newest first. A `featured` flag wins over the newest
+// The order set by dragging tiles, then newest first for any not yet placed
+const byRowOrder = (a: Project, b: Project) =>
+  (a.order ?? Infinity) - (b.order ?? Infinity) || byNewest(a, b)
+
+// The project a type's home page section leads with, and the rest of that
+// type in their row's order. A `featured` flag wins over the newest, and
+// reordering the row never changes which one leads
 export const getShowcase = (projects: Project[], type: ProjectType) => {
-  const ofType = projects.filter(project => project.type === type).sort(byNewest)
-  const featured = ofType.find(project => project.featured) ?? ofType[0]
+  const ofType = projects.filter(project => project.type === type)
+  const featured = ofType.find(project => project.featured) ?? [...ofType].sort(byNewest)[0]
 
   return {
     featured,
-    others: ofType.filter(project => project !== featured)
+    others: ofType.filter(project => project !== featured).sort(byRowOrder)
   }
 }
 

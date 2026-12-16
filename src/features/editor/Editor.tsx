@@ -15,7 +15,8 @@ import {
   serverTimestamp,
   setDoc,
   Timestamp,
-  updateDoc
+  updateDoc,
+  writeBatch
 } from 'firebase/firestore'
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage'
 import { useContext, useEffect, useMemo, useState } from 'react'
@@ -150,6 +151,13 @@ const Editor = ({ onChange, onOpenProject }: Props) => {
     return {
       saveProject: (id, fields) =>
         track(() => updateDoc(doc(db, 'projects', id), toUpdate(fields))),
+      saveOrder: ids =>
+        track(() => {
+          // One write for the whole row, so it never ends up half reordered
+          const batch = writeBatch(db)
+          ids.forEach((id, order) => batch.update(doc(db, 'projects', id), { order }))
+          return batch.commit()
+        }),
       saveSite: fields => track(() => setDoc(doc(db, ...SITE_DOC), fields, { merge: true })),
       upload: (file, folder) =>
         track(async () => {

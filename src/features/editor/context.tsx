@@ -10,6 +10,8 @@ import { Project, ProjectType, SiteContent } from 'types'
 // separately and fills this in
 export interface EditorApi {
   saveProject: (id: string, fields: Partial<Project>) => Promise<void>
+  // Saves a row's order: each project's place in the list
+  saveOrder: (ids: string[]) => Promise<void>
   saveSite: (fields: Partial<SiteContent>) => Promise<void>
   // Uploads to Storage and returns the file's download link
   upload: (file: File, folder: string) => Promise<string>

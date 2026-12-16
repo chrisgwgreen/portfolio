@@ -9,6 +9,7 @@ import { ProjectTile } from './ProjectTile'
 
 // Only downloaded while editing
 const NewProjectTile = dynamic(() => import('features/editor/NewProjectTile'), { ssr: false })
+const ReorderRow = dynamic(() => import('features/editor/ReorderRow'), { ssr: false })
 
 interface Props {
   title: string
@@ -34,8 +35,6 @@ export const ProjectList = (props: Props) => {
     />
   ))
 
-  if (isEditing) menuItems.push(<NewProjectTile key='new' type={type} label={title} />)
-
   return (
     <div key={`project-list-${title}`}>
       {/* Rises in with the page's other headings. It's never resized as it
@@ -43,7 +42,17 @@ export const ProjectList = (props: Props) => {
       <h3 className={styles.title} data-animate='lines'>
         {title}
       </h3>
-      <SwipeList>{menuItems}</SwipeList>
+      {/* While editing, the tiles can be dragged into order, and a new project added */}
+      {isEditing ? (
+        <ReorderRow
+          label={title}
+          items={items}
+          onOpen={handleSelectedProject}
+          after={<NewProjectTile type={type} label={title} />}
+        />
+      ) : (
+        <SwipeList>{menuItems}</SwipeList>
+      )}
     </div>
   )
 }

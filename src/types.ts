@@ -86,6 +86,8 @@ export interface Project {
   year?: number
   // Shown as the latest project of its type on the home page, over a newer one
   featured?: boolean
+  // Its place in its row on the home page, set by dragging tiles in the editor
+  order?: number
 
   // Case study, shown on the project's page. All optional: a section is left
   // out of the built site until it's written. Longer text splits into
