@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase-admin/app'
-import { getFirestore } from 'firebase-admin/firestore'
+import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore'
 import { defineSecret } from 'firebase-functions/params'
 import { setGlobalOptions } from 'firebase-functions/v2'
 import { CallableRequest, HttpsError, onCall } from 'firebase-functions/v2/https'
@@ -19,6 +19,10 @@ const githubToken = defineSecret('GITHUB_TOKEN')
 const REPO = 'chrisgwgreen/portfolio'
 const WORKFLOW = 'publish.yml'
 const BRANCH = 'main'
+
+// Where the editor's "Unpublished changes" marker reads from: when the
+// content was last edited, last published, and any publish still running
+const status = () => getFirestore().doc('site/status')
 
 const github = (path: string, init: RequestInit = {}) =>
   fetch(`https://api.github.com/repos/${REPO}${path}`, {
@@ -58,8 +62,14 @@ export const publish = onCall({ secrets: [githubToken] }, async request => {
   const run = response.status === 200
     ? ((await response.json()) as { workflow_run_id?: number; html_url?: string })
     : {}
+  const pendingRun = { id: run.workflow_run_id ?? null, url: run.html_url ?? null }
 
-  return { runId: run.workflow_run_id ?? null, url: run.html_url ?? null }
+  // Saved, so the editor can pick the run back up after a reload. The start
+  // time becomes "last published" if it works: anything edited after it
+  // may have missed the build, so still counts as unpublished
+  await status().set({ pendingRun: { ...pendingRun, startedAt: Timestamp.now() } }, { merge: true })
+
+  return { runId: pendingRun.id, url: pendingRun.url }
 })
 
 interface StatusRequest {
@@ -77,6 +87,22 @@ export const publishStatus = onCall<StatusRequest>({ secrets: [githubToken] }, a
   if (!response.ok) throw new HttpsError('internal', 'Couldn’t check the publish')
 
   const run = (await response.json()) as { status: string; conclusion: string | null; html_url: string }
+
+  // Done either way, so it's no longer pending. Only a success moves "last published" on
+  if (run.status === 'completed') {
+    const current = await status().get()
+    const pending = current.get('pendingRun') as { id: number | null; startedAt: Timestamp } | undefined
+    if (pending?.id === runId) {
+      await status().set(
+        {
+          pendingRun: FieldValue.delete(),
+          ...(run.conclusion === 'success' ? { lastPublished: pending.startedAt } : {})
+        },
+        { merge: true }
+      )
+    }
+  }
+
   return { status: run.status, conclusion: run.conclusion, url: run.html_url }
 })
 

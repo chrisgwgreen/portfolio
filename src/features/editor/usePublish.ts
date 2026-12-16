@@ -29,9 +29,12 @@ interface RunStatus {
   url: string
 }
 
-// Starts a rebuild and deploy of the site, then follows it until it's done
-export const usePublish = () => {
-  const [state, setState] = useState<PublishState>({ stage: 'idle' })
+// Starts a rebuild and deploy of the site, then follows it until it's done.
+// `pending` is a run already going, e.g. started before the page reloaded
+export const usePublish = (pending: Run | null) => {
+  const [localState, setState] = useState<PublishState>({ stage: 'idle' })
+  const state: PublishState =
+    localState.stage === 'idle' && pending ? { stage: 'running', ...pending } : localState
 
   const publish = async () => {
     setState({ stage: 'starting' })

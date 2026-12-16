@@ -12,7 +12,9 @@ import {
   doc,
   getFirestore,
   onSnapshot,
+  serverTimestamp,
   setDoc,
+  Timestamp,
   updateDoc
 } from 'firebase/firestore'
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage'
@@ -31,6 +33,15 @@ interface Props {
 }
 
 type Status = 'idle' | 'saving' | 'saved' | 'error'
+
+// site/status, kept by the editor and the publish functions
+interface PublishRecord {
+  lastEdited?: Timestamp
+  lastPublished?: Timestamp
+  pendingRun?: { id: number | null; url: string | null }
+}
+
+const STATUS_DOC = ['site', 'status'] as const
 
 const PUBLISH_TEXT: Record<PublishState['stage'], string> = {
   idle: '',
@@ -72,9 +83,16 @@ const Editor = ({ onChange, onOpenProject }: Props) => {
   const [session, setSession] = useState<EditorSession | null>(null)
   const [isEditing, setIsEditing] = useState(false)
   const [status, setStatus] = useState<Status>('idle')
-  const { state: publishing, publish } = usePublish()
+  const [record, setRecord] = useState<PublishRecord>({})
+  const pendingRun = record.pendingRun ? { runId: record.pendingRun.id, url: record.pendingRun.url } : null
+  const { state: publishing, publish } = usePublish(pendingRun)
   const isPublishing = publishing.stage === 'starting' || publishing.stage === 'running'
   const publishUrl = 'url' in publishing ? publishing.url : null
+  // Edited since the last publish started, so visitors don't see it yet
+  const hasUnpublished =
+    !isPublishing &&
+    !!record.lastEdited &&
+    (!record.lastPublished || record.lastEdited.toMillis() > record.lastPublished.toMillis())
 
   useEffect(() => watchSession(setSession), [])
 
@@ -91,10 +109,15 @@ const Editor = ({ onChange, onOpenProject }: Props) => {
     const stopSite = onSnapshot(doc(db, ...SITE_DOC), snapshot =>
       setLiveSite(toSite(snapshot.data() as Partial<SiteContent> | undefined))
     )
+    // Estimates the time of a save still on its way, so the marker shows at once
+    const stopRecord = onSnapshot(doc(db, ...STATUS_DOC), snapshot =>
+      setRecord((snapshot.data({ serverTimestamps: 'estimate' }) as PublishRecord) ?? {})
+    )
 
     return () => {
       stopProjects()
       stopSite()
+      stopRecord()
       setLiveProjects(null)
       setLiveSite(null)
     }
@@ -106,11 +129,15 @@ const Editor = ({ onChange, onOpenProject }: Props) => {
   const api = useMemo<EditorApi>(() => {
     const db = getFirestore(getFirebaseApp())
 
-    // Shows progress in the bar, and keeps the error for the console
-    const track = async <T,>(work: () => Promise<T>) => {
+    // Shows progress in the bar, and keeps the error for the console. A change
+    // to the content is noted, for the "Unpublished changes" marker
+    const track = async <T,>(work: () => Promise<T>, { isEdit = true } = {}) => {
       setStatus('saving')
       try {
         const result = await work()
+        if (isEdit) {
+          await setDoc(doc(db, ...STATUS_DOC), { lastEdited: serverTimestamp() }, { merge: true })
+        }
         setStatus('saved')
         return result
       } catch (error) {
@@ -133,7 +160,8 @@ const Editor = ({ onChange, onOpenProject }: Props) => {
             cacheControl: 'public, max-age=31536000'
           })
           return getDownloadURL(target)
-        }),
+          // Not an edit until it's saved to a project or the copy
+        }, { isEdit: false }),
       createProject: (type, title) =>
         track(async () => {
           const base = slugify(title) || 'project'
@@ -178,6 +206,7 @@ const Editor = ({ onChange, onOpenProject }: Props) => {
       <span className={styles.save} role='status'>
         {STATUS_TEXT[status]}
       </span>
+      {hasUnpublished && <span className={styles.unpublished}>Unpublished changes</span>}
       {/* Rebuilds the public site with everything saved so far */}
       <button
         type='button'

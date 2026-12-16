@@ -69,3 +69,11 @@
   color: inherit;
   text-underline-offset: 0.2em;
 }
+
+/* Amber, as the public site is behind what's shown here */
+.unpublished {
+  padding: 0.125rem 0.5rem;
+  background: #f5b942;
+  color: var(--color-primary);
+  font-size: 1rem;
+}
