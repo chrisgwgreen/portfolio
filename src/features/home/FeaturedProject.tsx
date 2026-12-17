@@ -1,6 +1,8 @@
 'use client'
 
 import { Icon } from 'components/Icon/Icon'
+import { Editable } from 'features/editor/Editable'
+import { useEditor } from 'features/editor/context'
 import { useSlideshow } from 'hooks/useSlideshow'
 import { cx } from 'lib/cx'
 import { hasCopy } from 'lib/showcase'
@@ -24,10 +26,13 @@ export const FeaturedProject = (props: Props) => {
   const { setElement, index: activeIndex, canPlay, isPaused, togglePaused } =
     useSlideshow(media.length)
 
+  const { isEditing, api } = useEditor()
+
   if (!project) return null
 
-  const { title, slug, summary, year } = project
+  const { id: docId, title, slug, summary, year } = project
   const href = `/projects/${slug}`
+  const save = (fields: Partial<Project>) => docId && api?.saveProject(docId, fields)
 
   return (
     <section
@@ -40,9 +45,16 @@ export const FeaturedProject = (props: Props) => {
         {label}
         {year && <span className={styles.year}>{year}</span>}
       </p>
-      <h2 id={`${id}-heading`} className={styles.title} data-animate='lines'>
-        {title}
-      </h2>
+      <Editable
+        as='h2'
+        id={`${id}-heading`}
+        className={styles.title}
+        data-animate='lines'
+        label='Project title'
+        value={title}
+        // Storing the slug keeps the project's URL when its title changes
+        onSave={next => next && save({ title: next, slug })}
+      />
       {media.length > 0 && (
         <div className={styles.media} ref={setElement}>
           {/* A larger target for the pointer. The text link below is the one for keyboards */}
@@ -83,10 +95,16 @@ export const FeaturedProject = (props: Props) => {
         </div>
       )}
       <div className={styles.text}>
-        {summary && (
-          <p className={styles.summary} data-animate='rise'>
-            {summary}
-          </p>
+        {(summary || isEditing) && (
+          <Editable
+            as='p'
+            className={styles.summary}
+            data-animate='rise'
+            label='Summary'
+            placeholder='A one-line summary, shown on the project’s tile'
+            value={summary ?? ''}
+            onSave={next => save({ summary: next })}
+          />
         )}
         {hasCopy(project) && (
           <p className={styles.copy} data-animate='rise'>

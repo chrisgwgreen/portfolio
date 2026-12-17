@@ -32,7 +32,7 @@
   margin: 0;
   max-width: 40rem;
   font-family: var(--font-copy);
-  font-size: var(--font-size-lead);
+  font-size: var(--font-size-copy);
   line-height: 1.5;
   opacity: 0.85;
 }

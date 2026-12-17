@@ -67,6 +67,8 @@ export interface Media {
   src: string
   width?: number
   height?: number
+  // What the image shows, as a caption under it in the lightbox
+  description?: string
 }
 
 export type ProjectType = 'web' | 'hardware'
@@ -96,15 +98,20 @@ export interface Project {
   client?: string
   duration?: string
   team?: string
-  // The problem, who it was for and the constraints
+  // The case study's sections after the overview, in order. Each has a heading,
+  // copy and one kind of content: text only, images, a carousel, a video or a 3D model
+  sections?: ProjectSection[]
+  // The order of everything on the page after the intro: the fixed slices
+  // ('overview', 'tech', 'gallery', 'outcome', 'lessons', 'nextSteps') and the
+  // sections, by id. Anything missing takes its usual place. See getLayout
+  layout?: string[]
+
+  // Older projects keep these until they're first edited, when they move into
+  // `sections`. See getSections
   brief?: string
-  // How it was made, and the decisions along the way
   approach?: string
-  // Experiments, prototypes and dead ends
   research?: string
-  // YouTube videos, each shown as its own section with a play button and copy
   videos?: ProjectVideo[]
-  // 3D models, each shown as its own section with an interactive viewer and copy
   models?: ProjectModel[]
   // Languages, frameworks, services and tools
   stack?: string[]
@@ -117,6 +124,36 @@ export interface Project {
   lessons?: string[]
   // What you'd do next, or differently
   nextSteps?: string
+}
+
+export type SectionKind = 'text' | 'images' | 'carousel' | 'video' | 'model' | 'deepDive'
+
+export interface ProjectSection {
+  // Stable and unique within the project, for the page's anchors
+  id: string
+  kind: SectionKind
+  heading: string
+  // Splits into paragraphs on blank lines
+  copy?: string
+  // For images (a grid) and carousels. Kept when switching between the two
+  images?: Media[]
+  // The tallest the images show, in pixels, centred. Left out, they size to the column
+  maxHeight?: number
+  // With a max height, fills the column's width at exactly that height, cropping
+  // the image around its centre rather than showing it whole
+  crop?: boolean
+  // For a carousel: moves on to the next image every few seconds
+  autoplay?: boolean
+  // For a video: a YouTube watch, youtu.be or shorts link
+  video?: string
+  // For a 3D model: an .stl, .glb or .gltf file
+  model?: string
+  // Set to "z" if the model shows up lying on its side, as some CAD tools export Z up
+  upAxis?: 'y' | 'z'
+  // For a deep dive: its topics, each a section of its own, shown closed until opened
+  topics?: ProjectSection[]
+  // For a topic: a line under its name while it's closed, saying why it's worth opening
+  teaser?: string
 }
 
 export interface ProjectVideo {

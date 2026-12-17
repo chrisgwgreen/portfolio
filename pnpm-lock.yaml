@@ -2220,7 +2220,7 @@ packages:
       react-dom: ^16.8.0
 
   react-window-gestures@file:vendor/react-window-gestures-0.1.0.tgz:
-    resolution: {integrity: sha512-iSJwAHP4okdE3k1pb8Ri6Q2/nkbKqzK7T2zNqwkyUX7/vhL8BV/xlcVM+w01qo70L+uLJ0+fWpzoW+HLZicWfA==, tarball: file:vendor/react-window-gestures-0.1.0.tgz}
+    resolution: {integrity: sha512-1KqSgUeeuRbTGZr/4vuaG35gnXceu/Oky7LGOgMHuys92Jq5nhbs0gsyoOtKHsYS/vrSuU1TgC+GL0FvUzD3Uw==, tarball: file:vendor/react-window-gestures-0.1.0.tgz}
     version: 0.1.0
     hasBin: true
     peerDependencies:

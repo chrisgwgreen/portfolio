@@ -22,16 +22,27 @@ export const useReveal = (
 ) => {
   useGSAP(
     () => {
-      if (isPaused) return
+      if (isPaused) {
+        // Undoing a fade that has finished puts back its hidden start, so
+        // anything left mid-way or hidden is stopped and shown as it's written
+        const animated = gsap.utils.toArray<HTMLElement>('[data-animate]', container.current)
+        gsap.killTweensOf(animated)
+        gsap.set(animated, { clearProps: 'opacity,visibility,transform,translate,rotate,scale' })
+        return
+      }
 
-      const q = gsap.utils.selector(container)
+      // Content inside [data-reveal="off"], such as closed deep dive topics,
+      // is left as it is, as it can't be measured until it's shown
+      const select = gsap.utils.selector(container)
+      const q = (selector: string): HTMLElement[] =>
+        select(selector).filter(el => !el.closest('[data-reveal="off"]'))
       const mm = gsap.matchMedia()
       const scroll = scroller ?? undefined
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         // Headings rise into place a line at a time, from behind a mask.
         // autoSplit re-splits once fonts load or the width changes the line breaks
-        q<HTMLElement>('[data-animate="lines"]').forEach(heading => {
+        q('[data-animate="lines"]').forEach(heading => {
           SplitText.create(heading, {
             type: 'lines',
             mask: 'lines',
@@ -71,7 +82,7 @@ export const useReveal = (
         })
 
         // Featured images drift against the scroll, inside their frames
-        q<HTMLElement>('[data-animate="parallax"]').forEach(image => {
+        q('[data-animate="parallax"]').forEach(image => {
           gsap.fromTo(
             image,
             { yPercent: -7 },
@@ -90,7 +101,7 @@ export const useReveal = (
         })
 
         // The logo lifts away and fades as the hero scrolls off
-        q<HTMLElement>('[data-animate="drift"]').forEach(logo => {
+        q('[data-animate="drift"]').forEach(logo => {
           gsap.to(logo, {
             yPercent: -25,
             autoAlpha: 0,

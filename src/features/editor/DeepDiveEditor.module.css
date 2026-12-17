@@ -1,0 +1,31 @@
+.editor {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* Open, with the rule each topic has on the page */
+.topic {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 0.125rem solid var(--color-ink);
+}
+
+/* Matches a topic's row on the page */
+.heading {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+}
+
+/* Matches the teaser under a topic's name on the page */
+.teaser {
+  margin: -0.75rem 0 0;
+  font-family: var(--font-copy);
+  font-size: var(--font-size-copy);
+  line-height: 1.6;
+  color: var(--color-ink);
+}

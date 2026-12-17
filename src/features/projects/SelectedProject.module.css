@@ -4,7 +4,7 @@
 }
 
 /* A zero-height line along the top edge. The wave sits on it and rises over
-   the end of the dark band above, when there is one */
+   the end of the dark band above */
 .edge {
   position: absolute;
   inset-inline: 0;
@@ -52,7 +52,7 @@
 
   dt {
     font-family: var(--font-copy);
-    font-size: 1rem;
+    font-size: var(--font-size-copy);
     line-height: 1.4;
     color: var(--color-ink);
   }
@@ -73,7 +73,7 @@
     padding-top: 1rem;
     border-top: 0.0625rem solid rgb(0 0 0 / 0.2);
     font-family: var(--font-copy);
-    font-size: var(--font-size-lead);
+    font-size: var(--font-size-copy);
     line-height: 1.5;
     color: var(--color-ink);
     text-wrap: pretty;
@@ -87,4 +87,16 @@
       opacity: 0.6;
     }
   }
+}
+
+/* In the case study's column, like a section of its own */
+.addSection {
+  padding: var(--case-space) var(--gutter) 0;
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+
+/* A zero-height line under the dark technology band, carrying the wave back out of it */
+.afterDark {
+  position: relative;
 }

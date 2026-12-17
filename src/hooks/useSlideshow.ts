@@ -14,6 +14,10 @@ const subscribeToMotion = (onChange: () => void) => {
 const allowsMotion = () => window.matchMedia(MOTION_QUERY).matches
 const allowsMotionOnServer = () => false
 
+// Whether the visitor is happy with things moving on their own
+export const useAllowsMotion = () =>
+  useSyncExternalStore(subscribeToMotion, allowsMotion, allowsMotionOnServer)
+
 // Steps through `count` slides every `interval` ms. Only runs while the
 // element passed to `setElement` is on screen, motion isn't reduced and it isn't paused
 export const useSlideshow = (count: number, interval = 5000) => {
@@ -22,7 +26,7 @@ export const useSlideshow = (count: number, interval = 5000) => {
   const [index, setIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [isOnScreen, setIsOnScreen] = useState(false)
-  const canMove = useSyncExternalStore(subscribeToMotion, allowsMotion, allowsMotionOnServer)
+  const canMove = useAllowsMotion()
 
   // Can be played at all: more than one slide, for a visitor happy with motion
   const canPlay = count > 1 && canMove

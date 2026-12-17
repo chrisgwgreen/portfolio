@@ -1,0 +1,129 @@
+.deepDive {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+/* Styled like the site's other text buttons */
+.all {
+  padding: 0.5rem 1rem;
+  border: 0.125rem solid var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--color-ink);
+    outline-offset: 0.2rem;
+  }
+}
+
+.topics {
+  justify-self: stretch;
+  border-top: 0.125rem solid var(--color-ink);
+}
+
+.topic {
+  border-bottom: 0.125rem solid var(--color-ink);
+
+  /* Slides open and shut where the browser can size to the content; elsewhere it snaps */
+  &::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+
+  &:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::details-content {
+      transition: block-size 0.3s ease-in-out, content-visibility 0.3s allow-discrete;
+    }
+  }
+}
+
+.summary {
+  /* Replaces the default triangle with a chevron right before the label */
+  list-style: none;
+  display: flex;
+  /* The chevron stays beside the name when a teaser runs onto more lines */
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 1rem 0;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Points right while closed and down once open, following the text colour */
+  &::before {
+    content: '';
+    flex-shrink: 0;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    /* Level with the name's capitals */
+    align-self: start;
+    margin-top: 0.3rem;
+    color: var(--color-primary);
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'/%3E%3C/svg%3E")
+      no-repeat center / contain;
+  }
+
+  &:dir(rtl)::before {
+    rotate: 180deg;
+  }
+
+  .topic[open] > &::before {
+    rotate: 90deg;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      transition: rotate 0.2s;
+    }
+  }
+
+  &:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--color-ink);
+    outline-offset: 0.2rem;
+  }
+}
+
+.label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.name {
+  font-family: var(--font-body);
+  font-size: 1.75rem;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+.teaser {
+  font-family: var(--font-copy);
+  font-size: var(--font-size-copy);
+  line-height: 1.6;
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+
+.content {
+  display: grid;
+  gap: 1.25rem;
+  padding-bottom: 2rem;
+}

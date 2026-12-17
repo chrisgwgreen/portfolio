@@ -79,3 +79,8 @@
     letter-spacing: 0.05em;
   }
 }
+
+/* The editor's controls, across both columns */
+.tools {
+  grid-column: 1 / -1;
+}

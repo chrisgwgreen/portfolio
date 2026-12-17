@@ -11,6 +11,8 @@ interface Photo {
   src: string
   width: number
   height: number
+  // Shown as a caption under the image
+  description?: string
 }
 
 interface Props {
@@ -74,14 +76,19 @@ export const Lightbox = (props: Props) => {
         </button>
       </form>
       {photo && (
-        <Image
-          key={photo.src}
-          className={styles.image}
-          src={photo.src}
-          alt=''
-          width={photo.width}
-          height={photo.height}
-        />
+        <figure className={styles.figure}>
+          <Image
+            key={photo.src}
+            className={cx(styles.image, photo.description && styles.captioned)}
+            src={photo.src}
+            alt=''
+            width={photo.width}
+            height={photo.height}
+          />
+          {photo.description && (
+            <figcaption className={styles.caption}>{photo.description}</figcaption>
+          )}
+        </figure>
       )}
       {hasSiblings && (
         <>

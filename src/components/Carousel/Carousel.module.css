@@ -1,0 +1,148 @@
+.carousel {
+  display: grid;
+  gap: 1rem;
+}
+
+.frame {
+  position: relative;
+}
+
+/* Exactly the max height, filled edge to edge */
+.cropped {
+  .slide {
+    aspect-ratio: auto;
+    height: var(--max-height);
+  }
+
+  .image {
+    object-fit: cover;
+  }
+}
+
+.track {
+  /* So each slide's offset is measured from the track */
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  /* Always rests on an image, which the status relies on */
+  scroll-snap-type: x mandatory;
+  /* Only the scrolling axis, so the page still scrolls past it */
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: manipulation;
+  background: var(--color-primary);
+  box-shadow: var(--shadow-raised);
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--color-ink);
+    outline-offset: 0.2rem;
+  }
+}
+
+.slide {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 16 / 10;
+  /* Shorter than 16:10 when capped; the image stays whole and centred */
+  max-height: var(--max-height, none);
+  scroll-snap-align: center;
+}
+
+/* Whole, rather than cropped, as screenshots and photos vary in shape */
+.image {
+  object-fit: contain;
+}
+
+/* Over the track's ends, letting the track take drags between them */
+.controls {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 0.75rem;
+  pointer-events: none;
+}
+
+/* Styled like the site's other toggles */
+.control {
+  display: flex;
+  padding: 0.5rem;
+  border: 0.1875rem solid var(--color-ink);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  font-size: 1.5rem;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+
+  &:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--color-surface);
+    outline-offset: 0.2rem;
+  }
+}
+
+.markers {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+/* Play and pause, smaller than the arrows as it sits beside the dots */
+.toggle {
+  display: flex;
+  padding: 0.25rem;
+  border: 0.125rem solid var(--color-ink);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--color-ink);
+    outline-offset: 0.1rem;
+  }
+}
+
+/* A small square, inside a 24px target made of a transparent border */
+.marker {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0.4375rem solid transparent;
+  background: var(--color-ink);
+  background-clip: padding-box;
+  opacity: 0.3;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  /* Larger as well as darker, so it isn't told apart by colour alone */
+  &[aria-current='true'] {
+    border-width: 0.25rem;
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--color-ink);
+    outline-offset: 0.1rem;
+  }
+}

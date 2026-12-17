@@ -56,7 +56,7 @@
 .contact {
   margin-top: 2rem;
   font-family: var(--font-copy);
-  font-size: var(--font-size-lead);
+  font-size: var(--font-size-copy);
   color: inherit;
   text-underline-offset: 0.25em;
   opacity: 0.85;

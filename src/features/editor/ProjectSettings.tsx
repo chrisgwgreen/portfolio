@@ -1,6 +1,5 @@
 'use client'
 
-import { ChangeEvent, useState } from 'react'
 import { Project, ProjectType } from 'types'
 import { useEditor } from './context'
 import { MediaManager } from './MediaManager'
@@ -11,38 +10,15 @@ interface Props {
 }
 
 // The parts of a project that aren't text on the page: its row, year,
-// featured flag, link and images, plus adding videos and 3D models. Editor only
+// featured flag, link and main images. Videos, carousels and 3D models are
+// added as sections, further down the page. Editor only
 const ProjectSettings = ({ project }: Props) => {
   const { api } = useEditor()
-  const [videoUrl, setVideoUrl] = useState('')
-  const [isUploading, setIsUploading] = useState(false)
-  const { id, slug, type, year, featured, link, videos = [], models = [] } = project
+  const { id, type, year, featured, link } = project
 
   if (!id || !api) return null
 
   const save = (fields: Partial<Project>) => api.saveProject(id, fields)
-
-  const addVideo = () => {
-    const url = videoUrl.trim()
-    if (!url) return
-    save({ videos: [...videos, { url }] })
-    setVideoUrl('')
-  }
-
-  const addModel = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-
-    setIsUploading(true)
-    try {
-      const url = await api.upload(file, `projects/${slug}`)
-      const title = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')
-      await save({ models: [...models, { url, title }] })
-    } finally {
-      setIsUploading(false)
-    }
-  }
 
   const handleDelete = async () => {
     if (!window.confirm(`Delete “${project.title}”? This can’t be undone.`)) return
@@ -102,32 +78,6 @@ const ProjectSettings = ({ project }: Props) => {
       <MediaManager project={project} />
 
       <div className={styles.row}>
-        <label className={styles.field}>
-          <span className='visually-hidden'>YouTube link</span>
-          <input
-            type='url'
-            placeholder='YouTube or Shorts link'
-            value={videoUrl}
-            size={30}
-            onChange={e => setVideoUrl(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && addVideo()}
-          />
-        </label>
-        <button type='button' className={styles.button} onClick={addVideo} disabled={!videoUrl.trim()}>
-          Add video
-        </button>
-        <span className={styles.upload}>
-          <span className={styles.button} aria-hidden='true'>
-            {isUploading ? 'Uploading…' : 'Add 3D model'}
-          </span>
-          <input
-            type='file'
-            accept='.stl,.glb,.gltf'
-            aria-label='Add a 3D model (STL or GLB)'
-            disabled={isUploading}
-            onChange={addModel}
-          />
-        </span>
         <button type='button' className={`${styles.button} ${styles.danger}`} onClick={handleDelete}>
           Delete project
         </button>

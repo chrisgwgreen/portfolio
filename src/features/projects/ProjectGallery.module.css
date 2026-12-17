@@ -29,3 +29,37 @@
     outline-offset: 0.2rem;
   }
 }
+
+/* Capped images, centred and wrapping. Padded to match the justified
+   gallery's margins, which the outer negative margin cancels */
+.capped {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  padding: 10px;
+
+  img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: var(--max-height);
+  }
+
+  .photo {
+    max-width: 100%;
+  }
+}
+
+/* Each image the full width at exactly the max height, cropped around its centre */
+.cropped {
+  .photo {
+    width: 100%;
+  }
+
+  img {
+    width: 100%;
+    height: var(--max-height);
+    object-fit: cover;
+  }
+}

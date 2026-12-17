@@ -16,6 +16,8 @@ export interface ModelScene {
   setWireframe: (isWireframe: boolean) => void
   // Turns the view around the model, in degrees
   rotate: (degrees: number) => void
+  // Turns the view as if the model were grabbed and moved, by fractions of the screen
+  orbit: (dx: number, dy: number) => void
   reset: () => void
   dispose: () => void
 }
@@ -185,6 +187,20 @@ export const createModelScene = async (
       stopTurning()
       const offset = camera.position.clone().sub(controls.target)
       offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(degrees))
+      camera.position.copy(controls.target).add(offset)
+    },
+    orbit: (dx, dy) => {
+      stopTurning()
+      const offset = camera.position.clone().sub(controls.target)
+      const spherical = new THREE.Spherical().setFromVector3(offset)
+      // A move across the whole screen turns it once, as a drag across the canvas does
+      spherical.theta -= dx * Math.PI * 2
+      spherical.phi = THREE.MathUtils.clamp(
+        spherical.phi - dy * Math.PI * 2,
+        0.05,
+        controls.maxPolarAngle
+      )
+      offset.setFromSpherical(spherical)
       camera.position.copy(controls.target).add(offset)
     },
     reset: () => {

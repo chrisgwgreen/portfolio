@@ -63,6 +63,13 @@
   }
 }
 
+/* The caption wraps to the image's width rather than stretching past it */
+.figure {
+  display: grid;
+  grid-template-columns: min-content;
+  margin: 0;
+}
+
 /* As large as fits the viewport, at the photo's own aspect ratio */
 .image {
   display: block;
@@ -70,6 +77,21 @@
   height: auto;
   max-width: calc(100vw - 2rem);
   max-height: calc(100dvh - 2rem);
+
+  /* Leaves room for a few lines of caption below */
+  &.captioned {
+    max-height: calc(100dvh - 10rem);
+  }
+}
+
+.caption {
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-copy);
+  font-size: var(--font-size-copy);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .button {

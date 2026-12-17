@@ -108,7 +108,7 @@
 
 .hint {
   font-family: var(--font-copy);
-  font-size: 1rem;
+  font-size: var(--font-size-copy);
   line-height: 1.5;
   color: var(--color-ink);
   opacity: 0.7;

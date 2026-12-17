@@ -1,5 +1,5 @@
 import { getShowcase, hasCopy } from 'lib/showcase'
-import { Project } from 'types'
+import { Project, ProjectSection, SectionKind } from 'types'
 
 // While running `pnpm dev`, unwritten sections show a prompt for what to write.
 // The built site leaves them out, so a half-written case study still reads well
@@ -17,38 +17,144 @@ export const TYPE_LABELS: Record<Project['type'], string> = {
   hardware: 'Hardware'
 }
 
-// The written sections of a case study, in the order they appear. `field` is
-// the Firestore field each one reads
-export const STORY = [
-  {
-    id: 'overview',
-    field: 'copy',
-    heading: 'Overview',
-    prompt:
-      'Two or three sentences on what it is, who it’s for and what you did. Someone who reads only this should get the project.'
+// The case study opens with the project's main copy, also used on its tile
+export const OVERVIEW = {
+  id: 'overview',
+  heading: 'Overview',
+  prompt:
+    'Two or three sentences on what it is, who it’s for and what you did. Someone who reads only this should get the project.'
+}
+
+// The kinds of section that can follow it, and what each one starts as
+export const SECTION_KINDS: Record<SectionKind, { label: string; heading: string; prompt: string }> = {
+  text: {
+    label: 'Text',
+    heading: 'New section',
+    prompt: 'What this part of the story covers.'
   },
+  images: {
+    label: 'Images',
+    heading: 'Images',
+    prompt: 'Add images below, then a line or two on what they show.'
+  },
+  carousel: {
+    label: 'Carousel',
+    heading: 'Carousel',
+    prompt: 'Add images below to step through, then a line or two on what they show.'
+  },
+  video: {
+    label: 'Video',
+    heading: 'Watch',
+    prompt: 'Add a YouTube link below, then what the video shows and what to look out for.'
+  },
+  deepDive: {
+    label: 'Deep dive',
+    heading: 'The deep dive',
+    prompt:
+      'Optionally, a line on what’s in here. Then add topics below to go deeper on, such as the firmware, the enclosure or what you’d change. Each one stays closed until it’s opened.'
+  },
+  model: {
+    label: '3D model',
+    heading: '3D model',
+    prompt:
+      'Upload an .stl, or a smaller .glb, below. Then what the part is, how you designed it and how it was made.'
+  }
+}
+
+// The kinds to choose from. A deep dive's topics can't hold one of their own
+export const getKinds = (isTopic = false) =>
+  (Object.entries(SECTION_KINDS) as [SectionKind, (typeof SECTION_KINDS)[SectionKind]][]).filter(
+    ([kind]) => !isTopic || kind !== 'deepDive'
+  )
+
+// The sections a new project starts with, each with its own prompt while empty
+const STARTERS = [
   {
     id: 'brief',
-    field: 'brief',
     heading: 'The brief',
     prompt:
       'The problem or opportunity. Who it was for, what they needed, and the constraints: time, budget, platform, team.'
   },
   {
     id: 'approach',
-    field: 'approach',
     heading: 'Approach',
     prompt:
       'How you went about it. Your role, the process, and the key decisions with the reasons behind them.'
   },
   {
     id: 'research',
-    field: 'research',
     heading: 'R&D',
     prompt:
       'Experiments, prototypes and spikes. What you tried, what failed, what you measured and what made it into the final build.'
   }
 ] as const
+
+export const DEFAULT_SECTIONS: ProjectSection[] = STARTERS.map(({ id, heading }) => ({
+  id,
+  kind: 'text',
+  heading
+}))
+
+export const getSectionPrompt = ({ id, kind }: ProjectSection) =>
+  STARTERS.find(starter => starter.id === id && kind === 'text')?.prompt ??
+  SECTION_KINDS[kind].prompt
+
+// A short id that's unique enough within one project
+export const newSectionId = () => crypto.randomUUID().slice(0, 8)
+
+// The fields older projects kept their story in, cleared once it moves into `sections`
+export const LEGACY_FIELDS = {
+  brief: undefined,
+  approach: undefined,
+  research: undefined,
+  videos: undefined,
+  models: undefined
+} satisfies Partial<Project>
+
+// A project's sections. Older projects have none stored, so they're made
+// from the fields they had: the brief, approach and R&D, then videos and models
+export const getSections = (project: Project): ProjectSection[] =>
+  project.sections ?? [
+    ...STARTERS.map(({ id, heading }) => ({
+      id,
+      kind: 'text' as const,
+      heading,
+      copy: project[id]
+    })),
+    ...(project.videos ?? []).map(({ url, title, copy }, index) => ({
+      id: `video-${index + 1}`,
+      kind: 'video' as const,
+      heading: title || SECTION_KINDS.video.heading,
+      copy,
+      video: url
+    })),
+    ...(project.models ?? []).map(({ url, title, copy, upAxis }, index) => ({
+      id: `model-${index + 1}`,
+      kind: 'model' as const,
+      heading: title || SECTION_KINDS.model.heading,
+      copy,
+      model: url,
+      upAxis
+    }))
+  ]
+
+// Left out of the built site: no copy, and nothing to show for its kind
+export const isSectionEmpty = (section: ProjectSection): boolean => {
+  if (section.copy) return false
+  switch (section.kind) {
+    case 'images':
+    case 'carousel':
+      return !section.images?.length
+    case 'video':
+      return !section.video
+    case 'model':
+      return !section.model
+    case 'deepDive':
+      return !section.topics?.some(topic => !isSectionEmpty(topic))
+    default:
+      return true
+  }
+}
 
 export const AFTER = {
   outcome: {
@@ -68,22 +174,6 @@ export const AFTER = {
   }
 }
 
-export const VIDEO = {
-  heading: 'Watch',
-  prompt:
-    'Add YouTube links in `videos`, each { url, title, copy }. Each becomes a section like this one: the title as its heading, a play button, and the copy explaining what the video shows.',
-  copyPrompt:
-    'What the video shows and what to look out for. A sentence or two is plenty.'
-}
-
-export const MODEL = {
-  heading: '3D model',
-  prompt:
-    'Add 3D models in `models`, each { url, title, copy }: an .stl, or a smaller .glb, uploaded to Firebase Storage. Each becomes a section like this one, with a model visitors can turn and zoom.',
-  copyPrompt:
-    'What the part is, how you designed it and how it was made: printed, cut or machined.'
-}
-
 export const TECH = {
   heading: 'Technology',
   stackPrompt:
@@ -93,8 +183,40 @@ export const TECH = {
 }
 
 // The Overview reads the project's main copy, which may still be a placeholder
-export const getStoryText = (project: Project, field: (typeof STORY)[number]['field']) =>
-  field === 'copy' ? (hasCopy(project) ? project.copy : '') : (project[field] ?? '')
+export const getOverview = (project: Project) => (hasCopy(project) ? project.copy : '')
+
+// The slices every case study has, besides its own sections
+export const FIXED_SLICES = {
+  overview: OVERVIEW.heading,
+  tech: TECH.heading,
+  gallery: 'Gallery',
+  outcome: AFTER.outcome.heading,
+  lessons: AFTER.lessons.heading,
+  nextSteps: AFTER.nextSteps.heading
+}
+
+// The order of the page's slices: as stored, with anything not stored yet,
+// such as a project's first sections, put back after what it usually follows
+export const getLayout = (project: Project, sections: ProjectSection[]) => {
+  const usual = [
+    'overview',
+    ...sections.map(({ id }) => id),
+    'tech',
+    'gallery',
+    'outcome',
+    'lessons',
+    'nextSteps'
+  ]
+  const order = [...new Set(project.layout ?? [])].filter(id => usual.includes(id))
+
+  usual.forEach((id, index) => {
+    if (order.includes(id)) return
+    const previous = usual.slice(0, index).findLast(other => order.includes(other))
+    order.splice(previous ? order.indexOf(previous) + 1 : 0, 0, id)
+  })
+
+  return order
+}
 
 // The project after this one on the home page, in the same row, wrapping round
 export const getNextProject = (projects: Project[], current: Project) => {

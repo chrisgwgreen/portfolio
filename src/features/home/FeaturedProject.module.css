@@ -142,7 +142,7 @@
 .summary {
   margin: 0;
   font-family: var(--font-copy);
-  font-size: var(--font-size-lead);
+  font-size: var(--font-size-copy);
   line-height: 1.4;
   color: var(--color-ink);
 }
@@ -150,7 +150,7 @@
 .copy {
   margin: 0;
   font-family: var(--font-copy);
-  font-size: 1rem;
+  font-size: var(--font-size-copy);
   line-height: 1.6;
   color: var(--color-ink);
 }

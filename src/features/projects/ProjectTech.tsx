@@ -3,6 +3,7 @@
 import { Wave } from 'components/Wave/Wave'
 import { EditableList } from 'features/editor/Editable'
 import { useEditor, useShowDrafts } from 'features/editor/context'
+import { ReactNode } from 'react'
 import { Project } from 'types'
 import { TECH } from './caseStudy'
 import { Placeholder } from './CaseSection'
@@ -11,10 +12,12 @@ import styles from './ProjectTech.module.css'
 interface Props {
   project: Project
   number: number
+  // The editor's controls for the band
+  tools?: ReactNode
 }
 
 // What it was built with, as a dark band like the home page's about section
-export const ProjectTech = ({ project, number }: Props) => {
+export const ProjectTech = ({ project, number, tools }: Props) => {
   const { id, type, stack = [], parts = [] } = project
   const { isEditing, api } = useEditor()
   const showDrafts = useShowDrafts()
@@ -69,6 +72,7 @@ export const ProjectTech = ({ project, number }: Props) => {
             </div>
           ))}
         </div>
+        {tools && <div className={styles.tools}>{tools}</div>}
       </div>
     </section>
   )

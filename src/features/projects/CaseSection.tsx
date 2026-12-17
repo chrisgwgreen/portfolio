@@ -16,12 +16,14 @@ interface Props {
   prompt: string
   isEmpty: boolean
   children?: ReactNode
+  // The editor's controls for the section, after its content
+  tools?: ReactNode
 }
 
 // A numbered case study section: the heading in a narrow column, the copy
 // beside it, as on the home page's about band
 export const CaseSection = (props: Props) => {
-  const { id, number, heading, onSaveHeading, prompt, isEmpty, children } = props
+  const { id, number, heading, onSaveHeading, prompt, isEmpty, children, tools } = props
   const showDrafts = useShowDrafts()
   const { isEditing } = useEditor()
 
@@ -52,6 +54,7 @@ export const CaseSection = (props: Props) => {
       <div className={styles.body}>
         {/* While editing, an empty section shows its fields to type into instead */}
         {isEmpty && !(isEditing && children) ? <Placeholder>{prompt}</Placeholder> : children}
+        {tools}
       </div>
     </section>
   )

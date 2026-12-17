@@ -1,6 +1,7 @@
 'use client'
 
 import { DataContext } from 'features/projects/DataContext'
+import { DEFAULT_SECTIONS } from 'features/projects/caseStudy'
 import { getFirebaseApp } from 'lib/firebase'
 import { slugify, toProjects } from 'lib/projects'
 import { SITE_DOC, toSite } from 'lib/site'
@@ -176,7 +177,15 @@ const Editor = ({ onChange, onOpenProject }: Props) => {
           let slug = base
           for (let n = 2; slugs.has(slug); n++) slug = `${base}-${n}`
           // The slug is stored, so renaming the project later keeps its URL
-          await addDoc(collection(db, 'projects'), { title, type, slug, copy: '', media: [] })
+          await addDoc(collection(db, 'projects'), {
+            title,
+            type,
+            slug,
+            copy: '',
+            media: [],
+            // The brief, approach and R&D, to rename, remove or add to
+            sections: DEFAULT_SECTIONS
+          })
           return slug
         }),
       deleteProject: id => track(() => deleteDoc(doc(db, 'projects', id))),

@@ -26,7 +26,7 @@
   margin: 0;
   max-width: 44rem;
   font-family: var(--font-copy);
-  font-size: var(--font-size-lead);
+  font-size: var(--font-size-copy);
   line-height: 1.5;
   color: var(--color-ink);
   text-wrap: pretty;

@@ -49,7 +49,7 @@
 .copy {
   margin: 0;
   font-family: var(--font-copy);
-  font-size: var(--font-size-lead);
+  font-size: var(--font-size-copy);
   line-height: 1.6;
   color: var(--color-ink);
   text-wrap: pretty;
@@ -60,7 +60,7 @@
   padding: 1.25rem 1.5rem;
   border: 0.125rem dashed currentColor;
   font-family: var(--font-copy);
-  font-size: 1rem;
+  font-size: var(--font-size-copy);
   line-height: 1.5;
   /* Takes the colour of the band it's in, light or dark */
   color: inherit;
