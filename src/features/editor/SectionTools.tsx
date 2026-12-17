@@ -1,10 +1,10 @@
 'use client'
 
-import { getKinds } from 'features/projects/caseStudy'
-import { ChangeEvent, useState } from 'react'
+import { getComparisons, getKinds, getModels } from 'features/projects/caseStudy'
 import { ProjectSection, SectionKind } from 'types'
-import { useEditor } from './context'
+import { CompareManager } from './CompareManager'
 import { ImageManager } from './ImageManager'
+import { ModelManager } from './ModelManager'
 import styles from './tools.module.css'
 
 interface Props {
@@ -24,22 +24,7 @@ interface Props {
 // and moving or removing it. Its heading and copy are edited in place. Editor only
 const SectionTools = (props: Props) => {
   const { section, folder, isFirst, isLast, onChange, onMove, onRemove, isTopic = false } = props
-  const { api } = useEditor()
-  const [isUploading, setIsUploading] = useState(false)
-  const { kind, heading, images = [], maxHeight, crop, autoplay, video, model, upAxis } = section
-
-  const handleModel = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file || !api) return
-
-    setIsUploading(true)
-    try {
-      onChange({ model: await api.upload(file, folder) })
-    } finally {
-      setIsUploading(false)
-    }
-  }
+  const { kind, heading, images = [], maxHeight, crop, autoplay, video } = section
 
   const handleRemove = () => {
     const noun = isTopic ? 'topic' : 'section'
@@ -71,7 +56,7 @@ const SectionTools = (props: Props) => {
         </button>
       </div>
 
-      {(kind === 'images' || kind === 'carousel') && (
+      {(kind === 'images' || kind === 'carousel' || kind === 'compare') && (
         <label className={styles.field}>
           Max height
           <input
@@ -132,31 +117,22 @@ const SectionTools = (props: Props) => {
         </label>
       )}
 
+      {kind === 'compare' && (
+        <CompareManager
+          comparisons={getComparisons(section)}
+          folder={folder}
+          // Moves a single comparison from before into the list
+          onChange={next => onChange({ comparisons: next, compare: undefined })}
+        />
+      )}
+
       {kind === 'model' && (
-        <div className={styles.row}>
-          <span className={styles.upload}>
-            <span className={styles.button} aria-hidden='true'>
-              {isUploading ? 'Uploading…' : model ? 'Replace model' : 'Upload model'}
-            </span>
-            <input
-              type='file'
-              accept='.stl,.glb,.gltf'
-              aria-label={`${model ? 'Replace' : 'Upload'} the 3D model (STL or GLB)`}
-              disabled={isUploading}
-              onChange={handleModel}
-            />
-          </span>
-          <label className={styles.field}>
-            Up axis
-            <select
-              value={upAxis ?? 'y'}
-              onChange={e => onChange({ upAxis: e.target.value === 'z' ? 'z' : undefined })}
-            >
-              <option value='y'>Y (most files)</option>
-              <option value='z'>Z (lying on its side)</option>
-            </select>
-          </label>
-        </div>
+        <ModelManager
+          models={getModels(section)}
+          folder={folder}
+          // Moves a single model from before into the list
+          onChange={next => onChange({ models: next, model: undefined, upAxis: undefined })}
+        />
       )}
     </div>
   )

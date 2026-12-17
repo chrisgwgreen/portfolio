@@ -64,7 +64,9 @@ export const CLIENTS = {
     { name: 'Channel 4', src: '/logos/channel-4.svg', width: 238, height: 322 },
     { name: 'BAE Systems', src: '/logos/bae-systems.svg', width: 709, height: 110 },
     { name: 'Three', src: '/logos/three.svg', width: 25, height: 32 },
-    { name: 'Vodafone', src: '/logos/vodafone.png', width: 200, height: 200 }
+    { name: 'Vodafone', src: '/logos/vodafone.png', width: 200, height: 200 },
+    { name: 'Disney', src: '/logos/disney.png', width: 190, height: 80 },
+    { name: 'Transport for London', src: '/logos/tfl.svg', width: 46, height: 38 }
   ]
 }
 

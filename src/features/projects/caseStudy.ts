@@ -1,5 +1,5 @@
 import { getShowcase, hasCopy } from 'lib/showcase'
-import { Project, ProjectSection, SectionKind } from 'types'
+import { Comparison, Project, ProjectSection, SectionKind, SectionModel } from 'types'
 
 // While running `pnpm dev`, unwritten sections show a prompt for what to write.
 // The built site leaves them out, so a half-written case study still reads well
@@ -42,6 +42,12 @@ export const SECTION_KINDS: Record<SectionKind, { label: string; heading: string
     heading: 'Carousel',
     prompt: 'Add images below to step through, then a line or two on what they show.'
   },
+  compare: {
+    label: 'Comparisons',
+    heading: 'Before and after',
+    prompt:
+      'Add two images of the same view below, such as the source image and the plotter’s drawing of it, or several pairs to step through. Visitors drag between them. Then a line or two on what changed.'
+  },
   video: {
     label: 'Video',
     heading: 'Watch',
@@ -54,10 +60,10 @@ export const SECTION_KINDS: Record<SectionKind, { label: string; heading: string
       'Optionally, a line on what’s in here. Then add topics below to go deeper on, such as the firmware, the enclosure or what you’d change. Each one stays closed until it’s opened.'
   },
   model: {
-    label: '3D model',
+    label: '3D models',
     heading: '3D model',
     prompt:
-      'Upload an .stl, or a smaller .glb, below. Then what the part is, how you designed it and how it was made.'
+      'Upload an .stl, or a smaller .glb, below, or several to step through, such as each iteration. Then what the part is, how you designed it and how it was made.'
   }
 }
 
@@ -133,10 +139,24 @@ export const getSections = (project: Project): ProjectSection[] =>
       kind: 'model' as const,
       heading: title || SECTION_KINDS.model.heading,
       copy,
-      model: url,
-      upAxis
+      models: [{ src: url, upAxis }]
     }))
   ]
+
+// A comparison section's comparisons, including the single one sections held before
+export const getComparisons = ({ comparisons, compare }: ProjectSection): Comparison[] =>
+  comparisons ?? (compare ? [compare] : [])
+
+// The comparisons with both images, which are the ones shown
+export const getCompleteComparisons = (section: ProjectSection) =>
+  getComparisons(section).filter(
+    (comparison): comparison is Required<Pick<Comparison, 'before' | 'after'>> & Comparison =>
+      !!comparison.before && !!comparison.after
+  )
+
+// A model section's models, including the single one sections held before
+export const getModels = ({ models, model, upAxis }: ProjectSection): SectionModel[] =>
+  models ?? (model ? [{ src: model, upAxis }] : [])
 
 // Left out of the built site: no copy, and nothing to show for its kind
 export const isSectionEmpty = (section: ProjectSection): boolean => {
@@ -145,10 +165,12 @@ export const isSectionEmpty = (section: ProjectSection): boolean => {
     case 'images':
     case 'carousel':
       return !section.images?.length
+    case 'compare':
+      return getCompleteComparisons(section).length === 0
     case 'video':
       return !section.video
     case 'model':
-      return !section.model
+      return getModels(section).length === 0
     case 'deepDive':
       return !section.topics?.some(topic => !isSectionEmpty(topic))
     default:

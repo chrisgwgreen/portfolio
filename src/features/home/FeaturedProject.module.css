@@ -11,24 +11,25 @@
   max-width: var(--content-width);
   margin-inline: auto;
 
-  /* Side by side: the label and title return to the top of the text, beside the image */
+  /* Side by side: the label, title and text beside the top of the image, so
+     what the project is shows before it's scrolled past */
   @media (min-width: 64rem) {
     grid-template-columns: 3fr 2fr;
-    grid-template-rows: 1fr auto auto auto;
+    grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
-      'media .'
       'media label'
       'media title'
-      'media text';
+      'media text'
+      'media .';
     gap: 1rem 4rem;
 
     &.reversed {
       grid-template-columns: 2fr 3fr;
       grid-template-areas:
-        '. media'
         'label media'
         'title media'
-        'text media';
+        'text media'
+        '. media';
     }
   }
 }

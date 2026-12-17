@@ -90,6 +90,7 @@ const LogosEditor = () => {
           accept='image/svg+xml,image/png,image/webp,image/jpeg'
           multiple
           aria-label='Add logos'
+          title='Add logos'
           disabled={isUploading}
           onChange={handleUpload}
         />

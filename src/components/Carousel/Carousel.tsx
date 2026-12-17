@@ -229,22 +229,25 @@ export const Carousel = ({ images, label, maxHeight, crop = false, autoplay = fa
           </div>
         )}
         <div ref={track} className={styles.track} tabIndex={0} role='group' aria-label='Images'>
-          {images.map(({ src }, index) => (
-            <div
+          {images.map(({ src, description }, index) => (
+            <figure
               key={src}
               className={styles.slide}
               role='group'
               aria-roledescription='slide'
               aria-label={`${index + 1} of ${count}`}
             >
-              <Image
-                className={styles.image}
-                src={src}
-                alt=''
-                fill
-                sizes='(min-width: 48rem) 60vw, 100vw'
-              />
-            </div>
+              <div className={styles.picture}>
+                <Image
+                  className={styles.image}
+                  src={src}
+                  alt=''
+                  fill
+                  sizes='(min-width: 48rem) 60vw, 100vw'
+                />
+              </div>
+              {description && <figcaption className={styles.caption}>{description}</figcaption>}
+            </figure>
           ))}
         </div>
       </div>

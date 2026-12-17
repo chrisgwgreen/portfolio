@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from 'components/Icon/Icon'
 import { DataContext } from 'features/projects/DataContext'
 import { DEFAULT_SECTIONS } from 'features/projects/caseStudy'
 import { getFirebaseApp } from 'lib/firebase'
@@ -20,7 +21,7 @@ import {
   writeBatch
 } from 'firebase/firestore'
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage'
-import { useContext, useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Project, SiteContent } from 'types'
 import { EditorSession, signOut, watchSession } from './auth'
 import { EditorApi, EditorState } from './context'
@@ -53,6 +54,9 @@ const PUBLISH_TEXT: Record<PublishState['stage'], string> = {
   failed: 'Publish failed'
 }
 
+// Where the bar's minimised state is remembered
+const MINIMISED_KEY = 'gwg:editor-bar-minimised'
+
 const STATUS_TEXT: Record<Status, string> = {
   idle: '',
   saving: 'Saving…',
@@ -84,6 +88,17 @@ const Editor = ({ onChange, onOpenProject }: Props) => {
   const { projects, setLiveProjects, setLiveSite } = useContext(DataContext)
   const [session, setSession] = useState<EditorSession | null>(null)
   const [isEditing, setIsEditing] = useState(false)
+  // Shrunk to a small tab, to see the page with less in the way. Remembered in this browser
+  const [isMinimised, setIsMinimised] = useState(() => {
+    try {
+      return localStorage.getItem(MINIMISED_KEY) === 'true'
+    } catch {
+      return false
+    }
+  })
+  // The button to focus once the bar changes size, as the one pressed is replaced
+  const toggle = useRef<HTMLButtonElement>(null)
+  const hasToggled = useRef(false)
   const [status, setStatus] = useState<Status>('idle')
   const [record, setRecord] = useState<PublishRecord>({})
   const pendingRun = record.pendingRun ? { runId: record.pendingRun.id, url: record.pendingRun.url } : null
@@ -204,7 +219,48 @@ const Editor = ({ onChange, onOpenProject }: Props) => {
     return () => clearTimeout(timer)
   }, [status])
 
+  useEffect(() => {
+    if (hasToggled.current) toggle.current?.focus()
+  }, [isMinimised])
+
+  const minimise = (next: boolean) => {
+    hasToggled.current = true
+    setIsMinimised(next)
+    try {
+      localStorage.setItem(MINIMISED_KEY, String(next))
+    } catch {
+      // Not remembered, but still works for this visit
+    }
+  }
+
   if (!isEditor || !session?.user) return null
+
+  if (isMinimised) {
+    return (
+      <div className={`${styles.bar} ${styles.minimised}`} role='region' aria-label='Editor'>
+        <button
+          ref={toggle}
+          type='button'
+          className={styles.expand}
+          aria-expanded='false'
+          title='Show the editor bar'
+          onClick={() => minimise(false)}
+        >
+          {/* Amber while the public site is behind */}
+          <span className={`${styles.dot} ${hasUnpublished ? styles.behind : ''}`} aria-hidden='true' />
+          <span className='visually-hidden'>
+            Show the editor bar{hasUnpublished ? ', unpublished changes' : ''}
+          </span>
+          Editor
+          <Icon name='next' />
+        </button>
+        {/* Still says when it's saving, or if a save failed */}
+        <span className={styles.save} role='status'>
+          {STATUS_TEXT[status]}
+        </span>
+      </div>
+    )
+  }
 
   return (
     <div className={styles.bar} role='region' aria-label='Editor'>
@@ -244,6 +300,17 @@ const Editor = ({ onChange, onOpenProject }: Props) => {
       </span>
       <button type='button' className={styles.button} onClick={signOut}>
         Sign out
+      </button>
+      <button
+        ref={toggle}
+        type='button'
+        className={`${styles.button} ${styles.iconButton}`}
+        aria-expanded='true'
+        aria-label='Minimise the editor bar'
+        title='Minimise the editor bar'
+        onClick={() => minimise(true)}
+      >
+        <Icon name='previous' />
       </button>
     </div>
   )

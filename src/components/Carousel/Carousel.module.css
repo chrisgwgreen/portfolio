@@ -9,7 +9,8 @@
 
 /* Exactly the max height, filled edge to edge */
 .cropped {
-  .slide {
+  .picture,
+  .controls {
     aspect-ratio: auto;
     height: var(--max-height);
   }
@@ -30,8 +31,6 @@
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   touch-action: manipulation;
-  background: var(--color-primary);
-  box-shadow: var(--shadow-raised);
 
   @media (prefers-reduced-motion: no-preference) {
     scroll-behavior: smooth;
@@ -44,12 +43,35 @@
 }
 
 .slide {
-  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
   flex: 0 0 100%;
+  margin: 0;
+  scroll-snap-align: center;
+}
+
+/* The image's box, with the caption below it. The controls share its size so
+   the arrows sit halfway down the image rather than the image and caption */
+.picture,
+.controls {
   aspect-ratio: 16 / 10;
   /* Shorter than 16:10 when capped; the image stays whole and centred */
   max-height: var(--max-height, none);
-  scroll-snap-align: center;
+}
+
+.picture {
+  position: relative;
+  background: var(--color-primary);
+  box-shadow: var(--shadow-raised);
+}
+
+.caption {
+  font-family: var(--font-copy);
+  font-size: var(--font-size-copy);
+  line-height: 1.5;
+  color: var(--color-ink);
+  text-wrap: pretty;
 }
 
 /* Whole, rather than cropped, as screenshots and photos vary in shape */
@@ -57,10 +79,10 @@
   object-fit: contain;
 }
 
-/* Over the track's ends, letting the track take drags between them */
+/* Over the image's ends, letting the track take drags between them */
 .controls {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 1;
   display: flex;
   align-items: center;

@@ -13,12 +13,10 @@ interface Options {
 export interface ModelScene {
   // Hands drag, pinch and wheel to the model, or back to the page
   setActive: (isActive: boolean) => void
-  setWireframe: (isWireframe: boolean) => void
   // Turns the view around the model, in degrees
   rotate: (degrees: number) => void
   // Turns the view as if the model were grabbed and moved, by fractions of the screen
   orbit: (dx: number, dy: number) => void
-  reset: () => void
   dispose: () => void
 }
 
@@ -79,7 +77,6 @@ export const createModelScene = async (
   materials.push(surface, edgeMaterial)
 
   // Every mesh in the site's style, whatever it was exported with
-  const edges: Object3D[] = []
   model.traverse(object => {
     if (!(object instanceof THREE.Mesh)) return
 
@@ -89,7 +86,6 @@ export const createModelScene = async (
       edgeMaterial
     )
     object.add(outline)
-    edges.push(outline)
   })
 
   if (upAxis === 'z') model.rotation.x = -Math.PI / 2
@@ -117,8 +113,7 @@ export const createModelScene = async (
   // Far enough back to fit the whole model, looking down from a corner
   const camera = new THREE.PerspectiveCamera(35, 1, radius / 100, radius * 100)
   const distance = radius / Math.sin(THREE.MathUtils.degToRad(35 / 2)) * 1.1
-  const home = new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(distance)
-  camera.position.copy(home)
+  camera.position.copy(new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(distance))
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -177,12 +172,6 @@ export const createModelScene = async (
       setTouchAction(isActive)
       if (isActive) stopTurning()
     },
-    setWireframe: isWireframe => {
-      // Inked in, as pale lines on the light background barely show
-      surface.wireframe = isWireframe
-      surface.color.set(isWireframe ? INK : SURFACE)
-      edges.forEach(edge => (edge.visible = !isWireframe))
-    },
     rotate: degrees => {
       stopTurning()
       const offset = camera.position.clone().sub(controls.target)
@@ -202,11 +191,6 @@ export const createModelScene = async (
       )
       offset.setFromSpherical(spherical)
       camera.position.copy(controls.target).add(offset)
-    },
-    reset: () => {
-      stopTurning()
-      controls.target.set(0, 0, 0)
-      camera.position.copy(home)
     },
     dispose: () => {
       cancelAnimationFrame(frame)

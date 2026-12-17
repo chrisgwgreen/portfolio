@@ -52,7 +52,7 @@ export const ImageManager = ({ title, images, folder, onChange }: Props) => {
                 <span className='visually-hidden'>Description of image {index + 1}</span>
                 <textarea
                   rows={2}
-                  placeholder='Description, shown under it in the lightbox'
+                  placeholder='Description, shown under the image'
                   defaultValue={description ?? ''}
                   key={description ?? 'none'}
                   onBlur={e => {
@@ -92,6 +92,7 @@ export const ImageManager = ({ title, images, folder, onChange }: Props) => {
           accept='image/*'
           multiple
           aria-label='Add images'
+          title='Add images'
           disabled={isUploading}
           onChange={handleUpload}
         />

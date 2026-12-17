@@ -1,0 +1,165 @@
+.compare {
+  --handle: 2.75rem;
+
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  /* Leaves the page free to scroll with a vertical swipe over it */
+  touch-action: pan-y;
+}
+
+.after {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* As wide as the image at the max height, in the middle of the column */
+.capped {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+
+  .after {
+    width: auto;
+    max-width: 100%;
+    max-height: var(--max-height);
+  }
+}
+
+/* Shown to the left of the slider, the rest cut away */
+.before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(0 calc(100% - var(--position)) 0 0);
+
+  &:dir(rtl) {
+    clip-path: inset(0 0 0 calc(100% - var(--position)));
+  }
+}
+
+/* Each image's name, in the corner on its side */
+.label {
+  position: absolute;
+  top: 0.75rem;
+  padding: 0.25rem 0.625rem;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+  /* Each kept to its own half, so the two never overlap on a narrow image */
+  max-width: calc(50% - 1.25rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.beforeLabel {
+  inset-inline-start: 0.75rem;
+}
+
+.afterLabel {
+  inset-inline-end: 0.75rem;
+}
+
+.divider {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--position);
+  width: 0.1875rem;
+  translate: -50% 0;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 0.0625rem var(--color-ink);
+  pointer-events: none;
+}
+
+/* Covers the whole image, so a tap or drag anywhere moves the divider. Wider
+   than the image by the handle, so the handle's centre lines up with the
+   divider at both ends rather than stopping half a handle short */
+.range {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--handle) / -2);
+  width: calc(100% + var(--handle));
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+/* WebKit/Blink */
+.range::-webkit-slider-runnable-track {
+  /* The browser centres the track in the slider, putting the handle halfway down */
+  height: var(--handle);
+  border: 0;
+  background: transparent;
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--handle);
+  height: var(--handle);
+  border: 0.1875rem solid var(--color-ink);
+  background: var(--color-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23333' d='M9.5 7 4.5 12l5 5zm5 0v10l5-5z'/%3E%3C/svg%3E")
+    no-repeat center / 1.5rem;
+  box-shadow: var(--shadow-raised);
+}
+
+/* Firefox, kept separate as an unknown pseudo-element drops the whole rule */
+.range::-moz-range-track {
+  height: var(--handle);
+  border: 0;
+  background: transparent;
+}
+
+.range::-moz-range-thumb {
+  width: var(--handle);
+  height: var(--handle);
+  border: 0.1875rem solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23333' d='M9.5 7 4.5 12l5 5zm5 0v10l5-5z'/%3E%3C/svg%3E")
+    no-repeat center / 1.5rem;
+  box-shadow: var(--shadow-raised);
+}
+
+/* The handle shows the focus, as the slider itself is the whole image */
+.range:focus-visible::-webkit-slider-thumb {
+  outline: 0.2rem solid var(--color-ink);
+  outline-offset: 0.2rem;
+}
+
+.range:focus-visible::-moz-range-thumb {
+  outline: 0.2rem solid var(--color-ink);
+  outline-offset: 0.2rem;
+}
+
+.item {
+  display: grid;
+  gap: 1rem;
+}
+
+.caption {
+  margin: 0;
+  font-family: var(--font-copy);
+  font-size: var(--font-size-copy);
+  line-height: 1.5;
+  color: var(--color-ink);
+  text-wrap: pretty;
+}

@@ -126,7 +126,7 @@ export interface Project {
   nextSteps?: string
 }
 
-export type SectionKind = 'text' | 'images' | 'carousel' | 'video' | 'model' | 'deepDive'
+export type SectionKind = 'text' | 'images' | 'carousel' | 'compare' | 'video' | 'model' | 'deepDive'
 
 export interface ProjectSection {
   // Stable and unique within the project, for the page's anchors
@@ -146,9 +146,16 @@ export interface ProjectSection {
   autoplay?: boolean
   // For a video: a YouTube watch, youtu.be or shorts link
   video?: string
-  // For a 3D model: an .stl, .glb or .gltf file
+  // For comparisons: each two images of the same view, one over the other, with a
+  // slider between them, such as a source image and what the plotter drew from it.
+  // Shown one at a time
+  comparisons?: Comparison[]
+  // The single comparison sections held before they could hold several. Read through getComparisons()
+  compare?: Comparison
+  // For 3D models: shown one at a time, to step through, such as iterations of a design
+  models?: SectionModel[]
+  // The single model sections held before they could hold several. Read through getModels()
   model?: string
-  // Set to "z" if the model shows up lying on its side, as some CAD tools export Z up
   upAxis?: 'y' | 'z'
   // For a deep dive: its topics, each a section of its own, shown closed until opened
   topics?: ProjectSection[]
@@ -163,6 +170,28 @@ export interface ProjectVideo {
   title?: string
   // What the video shows. Splits into paragraphs on blank lines
   copy?: string
+}
+
+export interface CompareImage {
+  src: string
+  // Named on the image, e.g. "Source" or "Plotted"
+  label?: string
+}
+
+export interface Comparison {
+  before?: CompareImage
+  after?: CompareImage
+  // What it shows, under it
+  description?: string
+}
+
+export interface SectionModel {
+  // An .stl, .glb or .gltf file
+  src: string
+  // Set to "z" if the model shows up lying on its side, as some CAD tools export Z up
+  upAxis?: 'y' | 'z'
+  // What this one is, shown under it, e.g. "V2: thicker walls after the first print cracked"
+  description?: string
 }
 
 export interface ProjectModel {

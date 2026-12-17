@@ -13,6 +13,21 @@
   }
 }
 
+.figure {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.caption {
+  font-family: var(--font-copy);
+  font-size: var(--font-size-copy);
+  line-height: 1.5;
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+
 .photo {
   display: block;
   padding: 0;
@@ -36,6 +51,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  /* Each caption straight under its image, however long the others are */
+  align-items: flex-start;
   gap: 20px;
   padding: 10px;
 
@@ -46,6 +63,19 @@
     max-height: var(--max-height);
   }
 
+  /* As wide as its image, so the caption wraps under it rather than stretching
+     past it. A table sizes to the image, where min-content would shrink it to nothing */
+  .figure {
+    display: table;
+    max-width: 100%;
+  }
+
+  .caption {
+    display: table-caption;
+    caption-side: bottom;
+    padding-top: 0.75rem;
+  }
+
   .photo {
     max-width: 100%;
   }
@@ -53,6 +83,16 @@
 
 /* Each image the full width at exactly the max height, cropped around its centre */
 .cropped {
+  .figure {
+    display: grid;
+    width: 100%;
+  }
+
+  .caption {
+    display: block;
+    padding-top: 0;
+  }
+
   .photo {
     width: 100%;
   }

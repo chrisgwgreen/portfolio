@@ -4,7 +4,7 @@ import { animated, useSpring } from '@react-spring/web'
 import { Lightbox } from 'components/Lightbox/Lightbox'
 import { Spinner } from 'components/Spinner/Spinner'
 import { ScrollTrigger } from 'lib/gsap'
-import { CSSProperties, useEffect, useState } from 'react'
+import { CSSProperties, MouseEvent, useEffect, useState } from 'react'
 import Gallery, { PhotoProps, RenderImageProps } from 'react-photo-gallery'
 import { Media } from 'types'
 import styles from './ProjectGallery.module.css'
@@ -23,25 +23,39 @@ interface Props {
 // A photo with its caption for the lightbox
 type Photo = PhotoProps<{ description?: string }>
 
-// Each photo is a button that opens it in the lightbox. The gallery calls this
-// as a function rather than rendering it, so the key it passes has to be applied here
-const GalleryImage = (props: RenderImageProps & { key?: string }) => {
-  const { key, photo, margin, index, onClick } = props
-  const { description } = photo as Photo
+interface FigureProps {
+  photo: Photo
+  index: number
+  onOpen: (e: MouseEvent) => unknown
+  style?: CSSProperties
+}
 
-  return (
-    <button
-      key={key}
-      type='button'
-      className={styles.photo}
-      style={{ margin }}
-      aria-label={`Enlarge image ${index + 1}${description ? `: ${description}` : ''}`}
-      onClick={e => onClick?.(e, { ...photo, index })}
-    >
+// A photo as a button that opens it in the lightbox, with its description
+// as a caption underneath, read after the button
+const Figure = ({ photo, index, onOpen, style }: FigureProps) => (
+  <figure className={styles.figure} style={style}>
+    <button type='button' className={styles.photo} aria-label={`Enlarge image ${index + 1}`} onClick={onOpen}>
       {/* The gallery lays photos out at fractional sizes, which next/image would round */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={photo.src} width={photo.width} height={photo.height} alt='' />
     </button>
+    {photo.description && <figcaption className={styles.caption}>{photo.description}</figcaption>}
+  </figure>
+)
+
+// The gallery calls this as a function rather than rendering it, so the key it
+// passes has to be applied here. Captions are held to the photo's width
+const GalleryImage = (props: RenderImageProps & { key?: string }) => {
+  const { key, photo, margin, index, onClick } = props
+
+  return (
+    <Figure
+      key={key}
+      photo={photo as Photo}
+      index={index}
+      style={{ margin, width: photo.width }}
+      onOpen={e => onClick?.(e, { ...photo, index })}
+    />
   )
 }
 
@@ -85,19 +99,15 @@ export const ProjectGallery = ({ media, title, maxHeight, crop = false }: Props)
         {photos && maxHeight ? (
           <div className={`${styles.capped} ${crop ? styles.cropped : ''}`} style={{ '--max-height': `${maxHeight}px` } as CSSProperties}>
             {photos.map((photo, index) => (
-              <button
+              <Figure
                 key={photo.src}
-                type='button'
-                className={styles.photo}
-                aria-label={`Enlarge image ${index + 1}${photo.description ? `: ${photo.description}` : ''}`}
-                onClick={() => {
+                photo={photo}
+                index={index}
+                onOpen={() => {
                   setLightboxIndex(index)
                   setIsLightboxOpen(true)
                 }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.src} width={photo.width} height={photo.height} alt='' />
-              </button>
+              />
             ))}
           </div>
         ) : photos && (

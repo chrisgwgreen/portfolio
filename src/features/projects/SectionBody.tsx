@@ -1,12 +1,13 @@
 'use client'
 
 import { Carousel } from 'components/Carousel/Carousel'
-import { ModelViewer } from 'components/ModelViewer/ModelViewer'
+import { CompareCarousel } from 'components/Compare/CompareCarousel'
+import { ModelCarousel } from 'components/ModelViewer/ModelCarousel'
 import { useEditor, useShowDrafts } from 'features/editor/context'
 import { parseYouTubeUrl } from 'lib/youtube'
 import { ProjectSection } from 'types'
 import { Paragraphs, Placeholder } from './CaseSection'
-import { getSectionPrompt } from './caseStudy'
+import { getCompleteComparisons, getModels, getSectionPrompt } from './caseStudy'
 import { ProjectGallery } from './ProjectGallery'
 import { VideoPoster } from './VideoPoster'
 
@@ -18,9 +19,9 @@ interface Props {
   onChange: (fields: Partial<ProjectSection>) => unknown
 }
 
-// A section's images, carousel, video or 3D model, if it has one, then its copy
+// A section's images, carousel, comparison, video or 3D model, if it has one, then its copy
 export const SectionBody = ({ section, label, onChange }: Props) => {
-  const { kind, heading, copy, images = [], maxHeight, crop, autoplay, video, model, upAxis } = section
+  const { kind, heading, copy, images = [], maxHeight, crop, autoplay, video } = section
   const { isEditing } = useEditor()
   const showDrafts = useShowDrafts()
   const prompt = getSectionPrompt(section)
@@ -31,14 +32,20 @@ export const SectionBody = ({ section, label, onChange }: Props) => {
         return images.length > 0 && <ProjectGallery media={images} title={label} maxHeight={maxHeight} crop={crop} />
       case 'carousel':
         return images.length > 0 && <Carousel images={images} label={label} maxHeight={maxHeight} crop={crop} autoplay={autoplay} />
+      case 'compare': {
+        const comparisons = getCompleteComparisons(section)
+        return comparisons.length > 0 && <CompareCarousel comparisons={comparisons} label={label} maxHeight={maxHeight} />
+      }
       case 'video': {
         const parsed = video && parseYouTubeUrl(video)
         if (parsed) return <VideoPoster video={parsed} label={label} />
         // Links that aren't YouTube are left out rather than shown broken
         return video && showDrafts && <Placeholder>That link isn’t a YouTube video.</Placeholder>
       }
-      case 'model':
-        return model && <ModelViewer url={model} label={label} upAxis={upAxis} />
+      case 'model': {
+        const models = getModels(section)
+        return models.length > 0 && <ModelCarousel models={models} label={label} />
+      }
     }
   }
 

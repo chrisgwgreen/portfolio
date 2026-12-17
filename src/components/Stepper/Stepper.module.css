@@ -1,0 +1,65 @@
+.stepper {
+  display: grid;
+  gap: 1rem;
+}
+
+/* The arrows either side of the dots */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* Styled like the image carousel's arrows */
+.control {
+  display: flex;
+  padding: 0.5rem;
+  border: 0.1875rem solid var(--color-ink);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  font-size: 1.5rem;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--color-ink);
+    outline-offset: 0.2rem;
+  }
+}
+
+.markers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+/* A small square, inside a 24px target made of a transparent border */
+.marker {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0.4375rem solid transparent;
+  background: var(--color-ink);
+  background-clip: padding-box;
+  opacity: 0.3;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  /* Larger as well as darker, so it isn't told apart by colour alone */
+  &[aria-current='true'] {
+    border-width: 0.25rem;
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--color-ink);
+    outline-offset: 0.1rem;
+  }
+}
