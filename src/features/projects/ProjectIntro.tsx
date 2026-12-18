@@ -5,9 +5,9 @@ import { Editable } from 'features/editor/Editable'
 import { useEditor, useShowDrafts } from 'features/editor/context'
 import { parseYouTubeUrl } from 'lib/youtube'
 import dynamic from 'next/dynamic'
-import { useState } from 'react'
-import { Project } from 'types'
-import { TYPE_LABELS } from './caseStudy'
+import { useEffect, useRef, useState } from 'react'
+import { Project, ProjectFact } from 'types'
+import { getFacts, TYPE_LABELS } from './caseStudy'
 import styles from './ProjectIntro.module.css'
 
 interface Props {
@@ -16,15 +16,6 @@ interface Props {
 
 // Only downloaded while editing
 const ProjectSettings = dynamic(() => import('features/editor/ProjectSettings'), { ssr: false })
-
-// The quick facts beside the title. Empty ones are left out of the built site
-const FACTS = [
-  { field: 'role', label: 'Role' },
-  { field: 'client', label: 'Client' },
-  { field: 'year', label: 'Year' },
-  { field: 'duration', label: 'Duration' },
-  { field: 'team', label: 'Team' }
-] as const
 
 export const ProjectIntro = ({ project }: Props) => {
   const { id, slug, type, title, summary, link } = project
@@ -37,11 +28,41 @@ export const ProjectIntro = ({ project }: Props) => {
   // A YouTube link plays in a modal rather than sending the visitor away
   const video = link ? parseYouTubeUrl(link) : null
 
-  const facts = FACTS.map(({ field, label }) => ({
-    field,
-    label,
-    value: project[field]?.toString()
-  })).filter(({ value }) => value || showDrafts)
+  // The quick facts beside the title. Empty ones are left out of the built site
+  const allFacts = getFacts(project)
+  const facts = allFacts
+    .map((fact, index) => ({
+      ...fact,
+      index,
+      value: fact.isYear ? project.year?.toString() : fact.value
+    }))
+    .filter(({ label, value }) => isEditing || (label && (value || showDrafts)))
+
+  // Saved as a list from the first change, replacing the fields older projects had
+  const saveFacts = (next: ProjectFact[]) =>
+    save({ facts: next, role: undefined, client: undefined, duration: undefined, team: undefined })
+
+  const updateFact = (index: number, fields: Partial<ProjectFact>) =>
+    saveFacts(allFacts.map((fact, i) => (i === index ? { ...fact, ...fields } : fact)))
+
+  const removeFact = (index: number, label: string, value?: string) => {
+    if (value && !window.confirm(`Remove ${label || 'this fact'}?`)) return
+    saveFacts(allFacts.filter((_, i) => i !== index))
+  }
+
+  // A new fact's name is focused once it's on the page, ready to type
+  const factList = useRef<HTMLDListElement>(null)
+  const isAdding = useRef(false)
+  useEffect(() => {
+    if (!isAdding.current) return
+    isAdding.current = false
+    factList.current?.querySelector<HTMLElement>(':scope > div:last-child dt')?.focus()
+  }, [allFacts.length])
+
+  const addFact = (fact: ProjectFact) => {
+    isAdding.current = true
+    saveFacts([...allFacts, fact])
+  }
 
   return (
     <header className={styles.intro}>
@@ -106,32 +127,65 @@ export const ProjectIntro = ({ project }: Props) => {
           )
         )}
       </div>
-      {facts.length > 0 && (
-        <dl className={styles.facts}>
-          {facts.map(({ field, label, value }) => (
-            <div key={label} className={styles.fact} data-animate='rise'>
-              <dt>{label}</dt>
-              {isEditing ? (
-                <Editable
-                  as='dd'
-                  label={label}
-                  placeholder='To add'
-                  value={value ?? ''}
-                  onSave={next =>
-                    save({
-                      [field]: field === 'year' ? (Number(next) || undefined) : next
-                    })
-                  }
-                />
-              ) : (
-                // Only shown while drafting, as empty facts are filtered out of the build
-                <dd className={value ? undefined : styles.missing}>
-                  {value ?? 'To add'}
-                </dd>
+      {(facts.length > 0 || isEditing) && (
+        <div className={styles.factsArea}>
+          <dl ref={factList} className={styles.facts}>
+            {facts.map(({ index, label, value, isYear }) => (
+              <div key={index} className={styles.fact} data-animate='rise'>
+                {isEditing ? (
+                  <>
+                    <Editable
+                      as='dt'
+                      label={`Name of fact ${index + 1}`}
+                      placeholder='Name'
+                      value={label}
+                      onSave={next => updateFact(index, { label: next })}
+                    />
+                    <Editable
+                      as='dd'
+                      label={label || `Fact ${index + 1}`}
+                      placeholder={isYear ? 'The project’s year' : 'To add'}
+                      value={value ?? ''}
+                      onSave={next =>
+                        isYear
+                          ? save({ year: Number(next) || undefined })
+                          : updateFact(index, { value: next || undefined })
+                      }
+                    />
+                    <button
+                      type='button'
+                      className={styles.remove}
+                      aria-label={`Remove ${label || `fact ${index + 1}`}`}
+                      title='Remove'
+                      onClick={() => removeFact(index, label, value)}
+                    >
+                      ×
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <dt>{label}</dt>
+                    {/* Only shown while drafting, as empty facts are filtered out of the build */}
+                    <dd className={value ? undefined : styles.missing}>{value ?? 'To add'}</dd>
+                  </>
+                )}
+              </div>
+            ))}
+          </dl>
+          {isEditing && (
+            <div className={styles.addFacts}>
+              <button type='button' className={styles.add} onClick={() => addFact({ label: '' })}>
+                Add a fact
+              </button>
+              {/* Linked to the project's year, so it can't drift from it */}
+              {!allFacts.some(({ isYear }) => isYear) && (
+                <button type='button' className={styles.add} onClick={() => addFact({ label: 'Year', isYear: true })}>
+                  Add the year
+                </button>
               )}
             </div>
-          ))}
-        </dl>
+          )}
+        </div>
       )}
     </header>
   )

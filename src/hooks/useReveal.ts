@@ -85,9 +85,9 @@ export const useReveal = (
         q('[data-animate="parallax"]').forEach(image => {
           gsap.fromTo(
             image,
-            { yPercent: -7 },
+            { yPercent: -10 },
             {
-              yPercent: 7,
+              yPercent: 10,
               ease: 'none',
               scrollTrigger: {
                 trigger: image.parentElement,

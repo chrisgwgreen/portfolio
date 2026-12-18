@@ -100,6 +100,31 @@
   &:focus-visible {
     outline: none;
   }
+
+  /* Gesture control marks what the hand points at, presses and clicks. The
+     slider covers the whole comparison, so those would outline, shrink and
+     flash it all green (the flash is !important); the handle shows them instead */
+  &[data-gesture-hover] {
+    outline: none;
+  }
+
+  &[data-gesture-pressed] {
+    transform: none;
+  }
+
+  &[data-gesture-flash] {
+    background: transparent !important;
+  }
+}
+
+.range[data-gesture-hover]::-webkit-slider-thumb {
+  outline: 0.2rem solid var(--color-ink);
+  outline-offset: 0.2rem;
+}
+
+.range[data-gesture-hover]::-moz-range-thumb {
+  outline: 0.2rem solid var(--color-ink);
+  outline-offset: 0.2rem;
 }
 
 /* WebKit/Blink */

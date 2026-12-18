@@ -96,9 +96,10 @@
 
 .button {
   position: absolute;
+  /* Matches the drawer's close button */
   display: flex;
-  padding: 0.5rem;
-  border: none;
+  padding: 1rem;
+  border: 0.25rem solid var(--color-ink);
   color: var(--color-ink);
   background: var(--color-surface);
   box-shadow: var(--shadow-raised);
@@ -109,9 +110,6 @@
     outline-offset: 0.2rem;
   }
 
-  @media (forced-colors: active) {
-    border: 1px solid ButtonText;
-  }
 }
 
 .close {

@@ -73,6 +73,13 @@ export interface Media {
 
 export type ProjectType = 'web' | 'hardware'
 
+export interface ProjectFact {
+  label: string
+  value?: string
+  // Shows the project's year, the one that sorts it, so the two can't disagree
+  isYear?: boolean
+}
+
 export interface Project {
   // The Firestore document id, which the editor saves to
   id?: string
@@ -94,6 +101,9 @@ export interface Project {
   // Case study, shown on the project's page. All optional: a section is left
   // out of the built site until it's written. Longer text splits into
   // paragraphs on blank lines
+  // The quick facts beside the title, in order, such as Role or Client
+  facts?: ProjectFact[]
+  // Older projects keep these until their facts are first edited. See getFacts
   role?: string
   client?: string
   duration?: string

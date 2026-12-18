@@ -86,3 +86,72 @@
     letter-spacing: 0.1em;
   }
 }
+
+/* Loading and camera errors, in a card like the hint above the toggle */
+.statusRegion {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.75rem);
+}
+
+.status {
+  display: grid;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 1.25rem 1.5rem;
+  border: 0.25rem solid var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-raised);
+  font-family: var(--font-copy);
+  font-size: var(--font-size-copy);
+  line-height: 1.5;
+}
+
+/* The hint would open over it */
+.controls:has(.status) .hint {
+  visibility: hidden;
+}
+
+.statusTitle {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  color: var(--color-primary);
+}
+
+.statusText {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.statusActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+/* Like the hint's button and the site's dark buttons */
+.statusPrimary,
+.statusSecondary {
+  padding: 0.5rem 1rem;
+  border: 0.25rem solid var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.statusPrimary {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.statusSecondary {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}

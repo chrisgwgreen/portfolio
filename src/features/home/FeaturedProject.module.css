@@ -61,7 +61,8 @@
 /* Taller than the frame, so it can drift on scroll without showing an edge */
 .parallax {
   position: absolute;
-  inset: -10% 0;
+  /* It moves 10% of its own height either way, 12.8% of the frame, leaving room to spare */
+  inset: -14% 0;
 }
 
 /* All the project's images, stacked, with the active one faded in over the rest */

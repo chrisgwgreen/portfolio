@@ -1,5 +1,5 @@
 import { getShowcase, hasCopy } from 'lib/showcase'
-import { Comparison, Project, ProjectSection, SectionKind, SectionModel } from 'types'
+import { Comparison, Project, ProjectFact, ProjectSection, SectionKind, SectionModel } from 'types'
 
 // While running `pnpm dev`, unwritten sections show a prompt for what to write.
 // The built site leaves them out, so a half-written case study still reads well
@@ -205,6 +205,17 @@ export const TECH = {
 }
 
 // The Overview reads the project's main copy, which may still be a placeholder
+// The quick facts, or for a project whose facts haven't been edited yet, the
+// ones every project used to have
+export const getFacts = ({ facts, role, client, duration, team }: Project): ProjectFact[] =>
+  facts ?? [
+    { label: 'Role', value: role },
+    { label: 'Client', value: client },
+    { label: 'Year', isYear: true },
+    { label: 'Duration', value: duration },
+    { label: 'Team', value: team }
+  ]
+
 export const getOverview = (project: Project) => (hasCopy(project) ? project.copy : '')
 
 // The slices every case study has, besides its own sections

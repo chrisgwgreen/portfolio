@@ -37,6 +37,17 @@
     background: var(--color-surface);
     font: inherit;
   }
+
+  /* The browser's arrow sits against the border whatever the padding, so it's
+     drawn instead, with room either side */
+  select {
+    appearance: none;
+    padding-right: 2.25rem;
+    background: var(--color-surface)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 0.625rem center / 1rem;
+    cursor: pointer;
+  }
 }
 
 .button {

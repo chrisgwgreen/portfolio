@@ -13,6 +13,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useContext, useState } from 'react'
 import { GestureToggle, WindowGestures } from 'react-window-gestures'
 import { Project } from 'types'
+import { GestureStatus } from './GestureStatus'
 import styles from './SiteShell.module.css'
 
 // Only downloaded in a browser that has signed in on /admin
@@ -53,8 +54,9 @@ export const SiteShell = () => {
 
   return (
     // Wraps the shell so the eyes can follow the hand while gestures are on.
-    // Off until the visitor asks, so nobody is prompted for their camera on arrival
-    <WindowGestures defaultEnabled={false}>
+    // Off until the visitor asks, so nobody is prompted for their camera on arrival.
+    // Its loading and error messages are shown by GestureStatus instead, in the site's style
+    <WindowGestures defaultEnabled={false} status={false}>
       <EditorContext.Provider value={editor}>
         {isEditorBrowser && (
           <Editor onChange={setEditor} onOpenProject={openProject} />
@@ -71,6 +73,7 @@ export const SiteShell = () => {
             >
               <Icon name='gesture' />
             </GestureToggle>
+            <GestureStatus />
           </div>
         )}
         {/* Out of reach while the project drawer covers it, so keyboard focus stays in the drawer */}

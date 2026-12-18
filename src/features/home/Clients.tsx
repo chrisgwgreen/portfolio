@@ -9,8 +9,8 @@ import styles from './Clients.module.css'
 
 // The area each logo covers, in rem². Sizing by area rather than height stops
 // wide wordmarks dwarfing square marks
-const LOGO_AREA = 12
-const MAX_HEIGHT = 2.75
+const LOGO_AREA = 16
+const MAX_HEIGHT = 3.25
 
 const getHeight = (width: number, height: number) =>
   Math.min(Math.sqrt(LOGO_AREA / (width / height)), MAX_HEIGHT)

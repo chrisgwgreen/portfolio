@@ -64,6 +64,11 @@ export const VideoModal = (props: Props) => {
           allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
           allowFullScreen
           referrerPolicy='strict-origin-when-cross-origin'
+          // Safari paints the player white until YouTube's page arrives, so it
+          // stays hidden over the black modal till then. A new player each open
+          onLoad={e => {
+            e.currentTarget.dataset.loaded = ''
+          }}
         />
       )}
     </dialog>
