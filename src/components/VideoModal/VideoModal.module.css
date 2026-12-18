@@ -87,13 +87,9 @@
   }
 }
 
-/* Outside the video's corner, so it never covers YouTube's own controls */
-.close {
-  position: absolute;
-  top: 0;
-  right: 0;
-  translate: 0 calc(-100% - 0.5rem);
-  /* Matches the drawer's close button */
+/* Outside the video's top corners, so they never cover YouTube's own controls:
+   play/pause and full screen on the left, close on the right. Matches the drawer's close button */
+.button {
   display: flex;
   padding: 1rem;
   border: 0.25rem solid var(--color-ink);
@@ -107,4 +103,56 @@
     outline-offset: 0.2rem;
   }
 
+  /* Until the player is ready for commands */
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  translate: 0 calc(-100% - 0.5rem);
+}
+
+.controls {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: 0 calc(-100% - 0.5rem);
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Full screen, or the whole window when the browser won't allow that. The
+   buttons move into a strip across the top, with the player below it: YouTube
+   doesn't allow anything over its player */
+.expanded {
+  --strip: 6rem;
+
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+  box-shadow: none;
+
+  .close,
+  .controls {
+    top: 1rem;
+    translate: none;
+  }
+
+  .close {
+    right: 1rem;
+  }
+
+  .controls {
+    left: 1rem;
+  }
+
+  .player {
+    margin-top: var(--strip);
+    height: calc(100% - var(--strip));
+  }
 }

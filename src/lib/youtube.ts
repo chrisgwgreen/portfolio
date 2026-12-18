@@ -30,9 +30,16 @@ export const parseYouTubeUrl = (link: string): YouTubeVideo | null => {
   return null
 }
 
-// The privacy-enhanced player sets no cookies until the visitor plays the video
-export const youTubeEmbedUrl = (id: string) =>
-  `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`
+// The privacy-enhanced player sets no cookies until the visitor plays the video.
+// With the page's origin, it also takes commands from the page's own buttons
+export const youTubeEmbedUrl = (id: string, origin?: string) => {
+  const params = new URLSearchParams({ autoplay: '1', rel: '0' })
+  if (origin) {
+    params.set('enablejsapi', '1')
+    params.set('origin', origin)
+  }
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${params}`
+}
 
 // YouTube's own still for a video. The high quality one always exists, unlike
 // the full-size one, and is cropped to fit by the frame it's shown in
