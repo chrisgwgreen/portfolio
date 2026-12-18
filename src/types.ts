@@ -150,6 +150,16 @@ export type SectionKind =
   | 'deepDive'
   | 'filmStrip'
   | 'parallax'
+  | 'parallaxRide'
+
+// A parallax ride's bike, each part as its own image, as the wheels turn
+export interface Rider {
+  body?: string
+  // One wheel, used for both
+  wheel?: string
+  // On the road beneath it
+  shadow?: string
+}
 
 export interface ProjectSection {
   // Stable and unique within the project, for the page's anchors
@@ -158,7 +168,7 @@ export interface ProjectSection {
   heading: string
   // Splits into paragraphs on blank lines
   copy?: string
-  // For images (a grid), carousels and parallax layers (back to front). Kept
+  // For images (a grid), carousels and parallax scenes' layers (back to front). Kept
   // when switching between them
   images?: Media[]
   // The tallest the images show, in pixels, centred. Left out, they size to the column
@@ -186,6 +196,8 @@ export interface ProjectSection {
   strip?: string
   // ...and each frame at full size, in order, swapped in once scrubbing stops
   frames?: string[]
+  // For a parallax ride: the bike that rides across its scene
+  rider?: Rider
   // For a deep dive: its topics, each a section of its own, shown closed until opened
   topics?: ProjectSection[]
   // For a topic: a line under its name while it's closed, saying why it's worth opening

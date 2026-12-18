@@ -56,11 +56,6 @@ export const Home = ({ onSelectProject }: Props) => {
           project={hardware.featured}
           isReversed
         />
-        <FeaturedProject
-          id='latest-experiment'
-          label='Latest experiment'
-          project={lab.featured}
-        />
         <MoreWork
           software={software.others}
           hardware={hardware.others}

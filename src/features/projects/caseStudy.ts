@@ -72,6 +72,12 @@ export const SECTION_KINDS: Record<SectionKind, { label: string; heading: string
     prompt:
       'Upload the layers below, back to front, all the same size: the sky first, the nearest ground last. Each one nearer moves further as the page scrolls. Then a line on how it was made.'
   },
+  parallaxRide: {
+    label: 'Parallax ride',
+    heading: 'Parallax ride',
+    prompt:
+      'Upload the scenery below, back to front, each layer the size of the whole scene: the sky first, the road last. Then the bike’s body, one wheel and its shadow. The bike rides across as the page scrolls, its wheels turning. Then a line on how it was made.'
+  },
   model: {
     label: '3D models',
     heading: '3D model',
@@ -183,6 +189,8 @@ export const isSectionEmpty = (section: ProjectSection): boolean => {
     case 'carousel':
     case 'parallax':
       return !section.images?.length
+    case 'parallaxRide':
+      return !section.images?.length && !section.rider?.body
     case 'filmStrip':
       return !section.strip
     case 'compare':

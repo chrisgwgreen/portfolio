@@ -52,14 +52,17 @@ const ProjectSettings = ({ project }: Props) => {
             }}
           />
         </label>
-        <label className={styles.field}>
-          <input
-            type='checkbox'
-            checked={featured ?? false}
-            onChange={e => save({ featured: e.target.checked || undefined })}
-          />
-          Featured on the home page
-        </label>
+        {/* Experiments are only a row, with none featured */}
+        {type !== 'lab' && (
+          <label className={styles.field}>
+            <input
+              type='checkbox'
+              checked={featured ?? false}
+              onChange={e => save({ featured: e.target.checked || undefined })}
+            />
+            Featured on the home page
+          </label>
+        )}
       </div>
       <label className={styles.field}>
         Link

@@ -49,7 +49,7 @@ export const ParallaxLayers = ({ layers, label }: Props) => {
               type='button'
               className={styles.button}
               style={{ aspectRatio: ratio }}
-              aria-label={`Enlarge layer ${index + 1}`}
+              aria-label={`Enlarge ${photo.description}`}
               onClick={() => {
                 setLightboxIndex(index)
                 setIsLightboxOpen(true)

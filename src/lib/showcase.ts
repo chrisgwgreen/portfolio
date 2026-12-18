@@ -10,10 +10,14 @@ const byRowOrder = (a: Project, b: Project) =>
 
 // The project a type's home page section leads with, and the rest of that
 // type in their row's order. A `featured` flag wins over the newest, and
-// reordering the row never changes which one leads
+// reordering the row never changes which one leads. Experiments are only an
+// extra row, so none of them leads
 export const getShowcase = (projects: Project[], type: ProjectType) => {
   const ofType = projects.filter(project => project.type === type)
-  const featured = ofType.find(project => project.featured) ?? [...ofType].sort(byNewest)[0]
+  const featured =
+    type === 'lab'
+      ? undefined
+      : (ofType.find(project => project.featured) ?? [...ofType].sort(byNewest)[0])
 
   return {
     featured,
