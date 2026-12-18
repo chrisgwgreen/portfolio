@@ -22,12 +22,14 @@ interface Props {
   label: string
   onIndexChange: (index: number) => void
   onClose: () => void
+  // Shows a checkerboard behind images with clear parts, such as parallax layers
+  isCheckered?: boolean
 }
 
 // A native modal <dialog>: the browser makes the page inert, contains focus,
 // closes on Esc or the back gesture and returns focus to the opening control
 export const Lightbox = (props: Props) => {
-  const { photos, index, isOpen, label, onIndexChange, onClose } = props
+  const { photos, index, isOpen, label, onIndexChange, onClose, isCheckered } = props
   const dialogRef = useRef<HTMLDialogElement>(null)
   const pressedOutside = useRef(false)
   const photo = photos[index]
@@ -79,7 +81,11 @@ export const Lightbox = (props: Props) => {
         <figure className={styles.figure}>
           <Image
             key={photo.src}
-            className={cx(styles.image, photo.description && styles.captioned)}
+            className={cx(
+              styles.image,
+              photo.description && styles.captioned,
+              isCheckered && styles.checkered
+            )}
             src={photo.src}
             alt=''
             width={photo.width}

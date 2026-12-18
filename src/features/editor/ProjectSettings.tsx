@@ -34,6 +34,7 @@ const ProjectSettings = ({ project }: Props) => {
           <select value={type} onChange={e => save({ type: e.target.value as ProjectType })}>
             <option value='web'>Software</option>
             <option value='hardware'>Hardware</option>
+            <option value='lab'>Experiments</option>
           </select>
         </label>
         <label className={styles.field}>

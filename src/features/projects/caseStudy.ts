@@ -14,7 +14,8 @@ export const toParagraphs = (text = '') =>
 
 export const TYPE_LABELS: Record<Project['type'], string> = {
   web: 'Software',
-  hardware: 'Hardware'
+  hardware: 'Hardware',
+  lab: 'Experiment'
 }
 
 // The case study opens with the project's main copy, also used on its tile
@@ -59,6 +60,18 @@ export const SECTION_KINDS: Record<SectionKind, { label: string; heading: string
     prompt:
       'Optionally, a line on what’s in here. Then add topics below to go deeper on, such as the firmware, the enclosure or what you’d change. Each one stays closed until it’s opened.'
   },
+  filmStrip: {
+    label: 'Film strip',
+    heading: 'Film strip',
+    prompt:
+      'Upload the strip, every frame of a 16:9 clip stacked in one low-res image, then the full-size frames, numbered in order. Visitors click it, then scroll to play through it. Then what it shows.'
+  },
+  parallax: {
+    label: 'Parallax',
+    heading: 'Parallax',
+    prompt:
+      'Upload the layers below, back to front, all the same size: the sky first, the nearest ground last. Each one nearer moves further as the page scrolls. Then a line on how it was made.'
+  },
   model: {
     label: '3D models',
     heading: '3D model',
@@ -101,9 +114,13 @@ export const DEFAULT_SECTIONS: ProjectSection[] = STARTERS.map(({ id, heading })
   heading
 }))
 
+// A kind this code doesn't know, saved by a newer version of the editor, has
+// no prompt; its section counts as empty, so it's left out rather than
+// stopping the build
 export const getSectionPrompt = ({ id, kind }: ProjectSection) =>
   STARTERS.find(starter => starter.id === id && kind === 'text')?.prompt ??
-  SECTION_KINDS[kind].prompt
+  SECTION_KINDS[kind]?.prompt ??
+  ''
 
 // A short id that's unique enough within one project
 export const newSectionId = () => crypto.randomUUID().slice(0, 8)
@@ -164,7 +181,10 @@ export const isSectionEmpty = (section: ProjectSection): boolean => {
   switch (section.kind) {
     case 'images':
     case 'carousel':
+    case 'parallax':
       return !section.images?.length
+    case 'filmStrip':
+      return !section.strip
     case 'compare':
       return getCompleteComparisons(section).length === 0
     case 'video':
@@ -228,6 +248,10 @@ export const FIXED_SLICES = {
   nextSteps: AFTER.nextSteps.heading
 }
 
+// The fixed slices a page can do without, as not every project has an outcome,
+// lessons or a next step worth writing up
+export const REMOVABLE_SLICES = ['outcome', 'lessons', 'nextSteps']
+
 // The order of the page's slices: as stored, with anything not stored yet,
 // such as a project's first sections, put back after what it usually follows
 export const getLayout = (project: Project, sections: ProjectSection[]) => {
@@ -240,6 +264,7 @@ export const getLayout = (project: Project, sections: ProjectSection[]) => {
     'lessons',
     'nextSteps'
   ]
+  const removed = project.removed ?? []
   const order = [...new Set(project.layout ?? [])].filter(id => usual.includes(id))
 
   usual.forEach((id, index) => {
@@ -248,7 +273,7 @@ export const getLayout = (project: Project, sections: ProjectSection[]) => {
     order.splice(previous ? order.indexOf(previous) + 1 : 0, 0, id)
   })
 
-  return order
+  return order.filter(id => !removed.includes(id))
 }
 
 // The project after this one on the home page, in the same row, wrapping round

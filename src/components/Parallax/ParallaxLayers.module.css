@@ -1,0 +1,49 @@
+.layers {
+  display: grid;
+}
+
+/* As many tiles a row as fit, at least a phone's half width */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+/* A checkerboard behind the layer, so its clear parts show as clear */
+.button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: var(--checkerboard);
+  box-shadow: var(--shadow-raised);
+  cursor: zoom-in;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--color-ink);
+    outline-offset: 0.2rem;
+  }
+}
+
+.caption {
+  font-family: var(--font-copy);
+  font-size: var(--font-size-copy);
+  line-height: 1.5;
+  color: var(--color-ink);
+}

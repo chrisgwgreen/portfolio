@@ -36,7 +36,8 @@ export const getDescription = (project: Project) => {
   const { title, type, summary, copy } = project
 
   if (!hasCopy(project)) {
-    return summary || `${title}: a ${type} project by ${SITE_NAME}`
+    const kind = type === 'lab' ? 'an experiment' : `a ${type} project`
+    return summary || `${title}: ${kind} by ${SITE_NAME}`
   }
 
   const text = copy.trim()

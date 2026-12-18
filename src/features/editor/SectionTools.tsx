@@ -3,6 +3,7 @@
 import { getComparisons, getKinds, getModels } from 'features/projects/caseStudy'
 import { ProjectSection, SectionKind } from 'types'
 import { CompareManager } from './CompareManager'
+import { FilmStripManager } from './FilmStripManager'
 import { ImageManager } from './ImageManager'
 import { ModelManager } from './ModelManager'
 import styles from './tools.module.css'
@@ -24,7 +25,7 @@ interface Props {
 // and moving or removing it. Its heading and copy are edited in place. Editor only
 const SectionTools = (props: Props) => {
   const { section, folder, isFirst, isLast, onChange, onMove, onRemove, isTopic = false } = props
-  const { kind, heading, images = [], maxHeight, crop, autoplay, video } = section
+  const { kind, heading, images = [], maxHeight, crop, autoplay, video, strip, frames } = section
 
   const handleRemove = () => {
     const noun = isTopic ? 'topic' : 'section'
@@ -91,9 +92,15 @@ const SectionTools = (props: Props) => {
         </label>
       )}
 
-      {(kind === 'images' || kind === 'carousel') && (
+      {(kind === 'images' || kind === 'carousel' || kind === 'parallax') && (
         <ImageManager
-          title={kind === 'images' ? 'Images' : 'Carousel images'}
+          title={
+            kind === 'images'
+              ? 'Images'
+              : kind === 'carousel'
+                ? 'Carousel images'
+                : 'Layers, back to front, all the same size'
+          }
           images={images}
           folder={folder}
           onChange={next => onChange({ images: next })}
@@ -115,6 +122,10 @@ const SectionTools = (props: Props) => {
             }}
           />
         </label>
+      )}
+
+      {kind === 'filmStrip' && (
+        <FilmStripManager strip={strip} frames={frames ?? []} folder={folder} onChange={onChange} />
       )}
 
       {kind === 'compare' && (

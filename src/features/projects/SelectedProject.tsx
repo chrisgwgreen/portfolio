@@ -19,7 +19,8 @@ import {
   getSections,
   isSectionEmpty,
   LEGACY_FIELDS,
-  OVERVIEW
+  OVERVIEW,
+  REMOVABLE_SLICES
 } from './caseStudy'
 import { DataContext } from './DataContext'
 import { NextProject } from './NextProject'
@@ -33,6 +34,7 @@ import styles from './SelectedProject.module.css'
 // Only downloaded while editing
 const AddSection = dynamic(() => import('features/editor/AddSection'), { ssr: false })
 const SliceTools = dynamic(() => import('features/editor/SliceTools'), { ssr: false })
+const RemovedSlices = dynamic(() => import('features/editor/RemovedSlices'), { ssr: false })
 
 interface Props {
   selectedProject: Project
@@ -66,7 +68,8 @@ export const SelectedProject = ({ selectedProject: project }: Props) => {
     outcome = '',
     metrics = [],
     lessons = [],
-    nextSteps = ''
+    nextSteps = '',
+    removed = []
   } = project
 
   useReveal(container, { scroller, isPaused: isEditing })
@@ -88,6 +91,16 @@ export const SelectedProject = ({ selectedProject: project }: Props) => {
   const moveSlice = (id: string, by: -1 | 1) => {
     const index = layout.indexOf(id)
     save({ layout: layout.toSpliced(index, 1).toSpliced(index + by, 0, id) })
+  }
+
+  // Its content stays, so putting it back brings it back as it was, in its
+  // usual place
+  const removeSlice = (id: string) =>
+    save({ removed: [...removed, id], layout: layout.filter(other => other !== id) })
+
+  const restoreSlice = (id: string) => {
+    const rest = removed.filter(other => other !== id)
+    save({ removed: rest.length > 0 ? rest : undefined })
   }
 
   const addSection = (section: Section, after: string) =>
@@ -132,6 +145,7 @@ export const SelectedProject = ({ selectedProject: project }: Props) => {
         isFirst={layout[0] === id}
         isLast={layout.at(-1) === id}
         onMove={by => moveSlice(id, by)}
+        onRemove={REMOVABLE_SLICES.includes(id) ? () => removeSlice(id) : undefined}
       />
     )
 
@@ -297,6 +311,15 @@ export const SelectedProject = ({ selectedProject: project }: Props) => {
 
       {isEditing && (
         <div className={styles.addSection}>
+          {removed.length > 0 && (
+            <RemovedSlices
+              slices={removed.map(id => ({
+                id,
+                label: FIXED_SLICES[id as keyof typeof FIXED_SLICES] ?? id
+              }))}
+              onRestore={restoreSlice}
+            />
+          )}
           <AddSection
             ids={sections.map(({ id }) => id)}
             positions={shown.map(id => ({

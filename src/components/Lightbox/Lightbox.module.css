@@ -82,6 +82,11 @@
   &.captioned {
     max-height: calc(100dvh - 10rem);
   }
+
+  /* So the page doesn't show through clear parts */
+  &.checkered {
+    background: var(--checkerboard);
+  }
 }
 
 .caption {

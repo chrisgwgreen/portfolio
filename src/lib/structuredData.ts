@@ -1,3 +1,4 @@
+import { TYPE_LABELS } from 'features/projects/caseStudy'
 import { Project, SiteContent } from 'types'
 import { AUTHOR_NAME, SITE_NAME, SITE_URL } from 'utils'
 import { getDescription } from './showcase'
@@ -42,7 +43,7 @@ export const getProjectJsonLd = (project: Project) => ({
   name: project.title,
   url: getProjectUrl(project),
   description: getDescription(project),
-  genre: project.type === 'web' ? 'Software' : 'Hardware',
+  genre: TYPE_LABELS[project.type],
   image: project.media.map(({ src }) => src),
   // Omitted by JSON.stringify while a project has no year or live link
   dateCreated: project.year?.toString(),

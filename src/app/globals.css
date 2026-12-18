@@ -11,6 +11,8 @@
   --font-copy: 'Roboto', 'Helvetica', 'Arial', sans-serif;
   /* The eyes' background */
   --color-muted: #eee;
+  /* Behind images with clear parts, so those show as clear */
+  --checkerboard: repeating-conic-gradient(var(--color-muted) 0 25%, var(--color-surface) 0 50%) 0 0 / 1rem 1rem;
 
   /* Home page layout */
   --gutter: clamp(1rem, 5vw, 3rem);

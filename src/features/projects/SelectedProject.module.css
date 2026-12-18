@@ -91,6 +91,8 @@
 
 /* In the case study's column, like a section of its own */
 .addSection {
+  display: grid;
+  gap: 1rem;
   padding: var(--case-space) var(--gutter) 0;
   max-width: var(--content-width);
   margin-inline: auto;

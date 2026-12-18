@@ -1,0 +1,18 @@
+/* Shows the top of the layers; their bottoms are cropped, as room to move into */
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-primary);
+  box-shadow: var(--shadow-raised);
+}
+
+/* Stacked from the top, each at its own full height */
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  will-change: transform;
+}

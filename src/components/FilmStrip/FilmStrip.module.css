@@ -1,0 +1,116 @@
+.filmStrip {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.frame {
+  position: relative;
+  /* Full width at 16:9 can be taller than a wide screen; there the height is
+     capped and the frames cropped to fit, rather than narrowing it */
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 85dvh;
+  overflow: hidden;
+  background: #666;
+  box-shadow: var(--shadow-raised);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The experiment's dotted screen, over the frames */
+.dots {
+  position: absolute;
+  inset: 0;
+  background-image: url('./dot.png');
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* Covers the frame: clicked to start playing by scrolling, and again to stop */
+.start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+
+  [data-active] > & {
+    cursor: ns-resize;
+  }
+
+  /* Ringed while it's playing, so it's clear the scroll is going to it */
+  &[aria-pressed='true'] {
+    outline: 0.25rem solid var(--color-ink);
+    outline-offset: -0.25rem;
+  }
+
+  &:focus-visible {
+    outline: 0.25rem solid var(--color-ink);
+    outline-offset: -0.25rem;
+  }
+
+  /* Gesture control flashes what it clicks in its own green, which is !important */
+  &[data-gesture-flash] {
+    background: transparent !important;
+  }
+}
+
+/* Styled like the site's toggles, in the middle of the frame */
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border: 0.25rem solid var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-raised);
+  font-family: var(--font-body);
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+
+  svg {
+    font-size: 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale 0.3s ease;
+
+    .start:hover & {
+      scale: 1.05;
+    }
+  }
+}
+
+/* Says click or tap, by whether there's a mouse */
+.touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .mouse {
+    display: none;
+  }
+
+  .touch {
+    display: inline;
+  }
+}
+
+/* Which frame is showing, in line with the copy when the strip runs edge to edge */
+.count {
+  padding-inline: var(--inset, 0);
+  font-family: var(--font-copy);
+  font-size: var(--font-size-copy);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--color-ink);
+}

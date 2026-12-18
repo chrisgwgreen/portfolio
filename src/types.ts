@@ -71,7 +71,8 @@ export interface Media {
   description?: string
 }
 
-export type ProjectType = 'web' | 'hardware'
+// Experiments are side projects and demos, in a row of their own
+export type ProjectType = 'web' | 'hardware' | 'lab'
 
 export interface ProjectFact {
   label: string
@@ -115,6 +116,9 @@ export interface Project {
   // ('overview', 'tech', 'gallery', 'outcome', 'lessons', 'nextSteps') and the
   // sections, by id. Anything missing takes its usual place. See getLayout
   layout?: string[]
+  // Fixed slices taken off this page, such as 'lessons' where there weren't
+  // any. Their content is kept, so they can be put back. See REMOVABLE_SLICES
+  removed?: string[]
 
   // Older projects keep these until they're first edited, when they move into
   // `sections`. See getSections
@@ -136,7 +140,16 @@ export interface Project {
   nextSteps?: string
 }
 
-export type SectionKind = 'text' | 'images' | 'carousel' | 'compare' | 'video' | 'model' | 'deepDive'
+export type SectionKind =
+  | 'text'
+  | 'images'
+  | 'carousel'
+  | 'compare'
+  | 'video'
+  | 'model'
+  | 'deepDive'
+  | 'filmStrip'
+  | 'parallax'
 
 export interface ProjectSection {
   // Stable and unique within the project, for the page's anchors
@@ -145,7 +158,8 @@ export interface ProjectSection {
   heading: string
   // Splits into paragraphs on blank lines
   copy?: string
-  // For images (a grid) and carousels. Kept when switching between the two
+  // For images (a grid), carousels and parallax layers (back to front). Kept
+  // when switching between them
   images?: Media[]
   // The tallest the images show, in pixels, centred. Left out, they size to the column
   maxHeight?: number
@@ -167,6 +181,11 @@ export interface ProjectSection {
   // The single model sections held before they could hold several. Read through getModels()
   model?: string
   upAxis?: 'y' | 'z'
+  // For a film strip: every frame of a 16:9 clip stacked top to bottom in one
+  // low-res image, to scrub through instantly...
+  strip?: string
+  // ...and each frame at full size, in order, swapped in once scrubbing stops
+  frames?: string[]
   // For a deep dive: its topics, each a section of its own, shown closed until opened
   topics?: ProjectSection[]
   // For a topic: a line under its name while it's closed, saying why it's worth opening

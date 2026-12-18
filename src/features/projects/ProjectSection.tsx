@@ -42,6 +42,7 @@ export const ProjectSection = (props: Props) => {
       onSaveHeading={next => next && onChange({ heading: next })}
       prompt={prompt}
       isEmpty={isSectionEmpty(section)}
+      isWide={kind === 'parallax' || kind === 'filmStrip'}
     >
       {kind === 'deepDive' ? (
         <>

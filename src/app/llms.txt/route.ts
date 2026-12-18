@@ -37,6 +37,7 @@ export const GET = async () => {
     `Toolkit: ${about.toolkit.join(', ')}.`,
     toSection('Software projects', ordered('web')),
     toSection('Hardware projects', ordered('hardware')),
+    toSection('Experiments', ordered('lab')),
     ['## Contact', '', contact.copy, '', ...contactLines].join('\n')
   ].join('\n\n')
 

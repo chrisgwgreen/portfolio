@@ -18,19 +18,23 @@ interface Props {
   children?: ReactNode
   // The editor's controls for the section, after its content
   tools?: ReactNode
+  // The heading above rather than beside, so media can run the full width
+  isWide?: boolean
 }
 
 // A numbered case study section: the heading in a narrow column, the copy
 // beside it, as on the home page's about band
 export const CaseSection = (props: Props) => {
-  const { id, number, heading, onSaveHeading, prompt, isEmpty, children, tools } = props
+  const { id, number, heading, onSaveHeading, prompt, isEmpty, children, tools, isWide } = props
   const showDrafts = useShowDrafts()
   const { isEditing } = useEditor()
 
   if (isEmpty && !showDrafts) return null
 
   return (
-    <section className={styles.section} aria-labelledby={`case-${id}-heading`}>
+    <section
+      className={isWide ? `${styles.section} ${styles.wide}` : styles.section}
+      aria-labelledby={`case-${id}-heading`}>
       <div className={styles.head}>
         <span className={styles.number} aria-hidden='true' data-animate='rise'>
           {String(number).padStart(2, '0')}

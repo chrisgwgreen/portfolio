@@ -271,3 +271,13 @@
     outline-offset: 0.2rem;
   }
 }
+
+/* A film strip's first frame, small, to check it's the right strip */
+.stripPreview {
+  display: block;
+  width: 16rem;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
+  border: 0.0625rem solid rgb(0 0 0 / 0.15);
+}

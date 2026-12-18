@@ -28,6 +28,7 @@ export const Home = ({ onSelectProject }: Props) => {
   const all = Object.values(projects ?? {})
   const software = getShowcase(all, 'web')
   const hardware = getShowcase(all, 'hardware')
+  const lab = getShowcase(all, 'lab')
 
   const { isEditing } = useEditor()
 
@@ -55,9 +56,15 @@ export const Home = ({ onSelectProject }: Props) => {
           project={hardware.featured}
           isReversed
         />
+        <FeaturedProject
+          id='latest-experiment'
+          label='Latest experiment'
+          project={lab.featured}
+        />
         <MoreWork
           software={software.others}
           hardware={hardware.others}
+          lab={lab.others}
           onSelectProject={onSelectProject}
         />
       </div>

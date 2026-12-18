@@ -11,6 +11,35 @@
   }
 }
 
+/* The heading above, and the media edge to edge across the drawer. The
+   heading and copy line up with other sections', the copy at a readable width
+   and anything marked wide across the content */
+.section.wide {
+  --inset: max(var(--gutter), (100% - var(--content-width)) / 2);
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  max-width: none;
+  padding-inline: 0;
+
+  /* Above the media, so it scrolls away with it rather than staying over it */
+  .head {
+    position: static;
+    padding-inline: var(--inset);
+  }
+
+  .body {
+    max-width: none;
+
+    > :not([data-bleed]) {
+      margin-inline: var(--inset);
+    }
+
+    > :not([data-bleed], [data-wide]) {
+      max-width: 44rem;
+    }
+  }
+}
+
 /* Stays in view beside long copy on wide screens */
 .head {
   display: grid;
